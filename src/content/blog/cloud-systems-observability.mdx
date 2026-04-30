@@ -1,0 +1,48 @@
+---
+title: "Observability For Cloud Product Systems"
+slug: "cloud-systems-observability"
+description: "Designing logs, metrics, traces, and dashboards around product outcomes instead of infrastructure noise."
+publishedAt: "2026-01-24"
+readingTime: "5 min read"
+tags:
+  - Cloud
+  - Backend
+  - Systems
+coverImage: "/blog/cloud-systems-observability.svg"
+featured: false
+---
+
+## Dashboards Should Explain User Pain
+
+The first observability mistake is building dashboards around infrastructure objects instead of user outcomes. CPU graphs matter, but they rarely explain why checkout slowed down or why onboarding dropped.
+
+## Start With Critical Journeys
+
+Map the product journey and attach signals to each step:
+
+- request latency
+- dependency latency
+- error rate
+- queue depth
+- conversion or completion state
+
+## Logs Need Shape
+
+Structured logs should be written for investigation. A useful log line names the operation, the actor, the resource, the result, and the latency.
+
+```ts
+logger.info("invoice.created", {
+  accountId,
+  invoiceId,
+  durationMs,
+  paymentProvider,
+});
+```
+
+## Alerts Should Be Rare
+
+Every alert should imply action. If nobody knows what to do when it fires, it is not an alert. It is dashboard decoration with a ringtone.
+
+## Final Thought
+
+Observability is a product feature for the engineering team. It should reduce time to understanding, not just collect signals.

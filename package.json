@@ -11,12 +11,17 @@
   "dependencies": {
     "@react-three/drei": "latest",
     "@react-three/fiber": "latest",
+    "gray-matter": "^4.0.3",
     "lenis": "latest",
     "lucide-react": "latest",
     "motion": "latest",
     "next": "latest",
+    "next-mdx-remote": "^6.0.0",
     "react": "latest",
     "react-dom": "latest",
+    "reading-time": "^1.5.0",
+    "rehype-pretty-code": "^0.14.3",
+    "shiki": "^4.0.2",
     "three": "latest"
   },
   "devDependencies": {

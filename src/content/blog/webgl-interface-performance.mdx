@@ -1,0 +1,52 @@
+---
+title: "Keeping WebGL Interfaces Fast"
+slug: "webgl-interface-performance"
+description: "Practical rules for shipping immersive Three.js interfaces without harming interaction latency."
+publishedAt: "2026-03-29"
+readingTime: "6 min read"
+tags:
+  - Three.js
+  - Animation
+  - Performance
+coverImage: "/blog/webgl-interface-performance.svg"
+featured: true
+---
+
+## Motion Needs A Budget
+
+Immersive interfaces are only premium when they stay responsive. A glowing 3D scene that steals input latency from the page is decoration with a tax.
+
+Start with a simple budget:
+
+- Keep canvas device pixel ratio capped.
+- Reduce particle count on small screens.
+- Avoid post-processing until the primary content is stable.
+- Pause nonessential animation outside the viewport.
+
+## Geometry Should Be Stable
+
+Generate expensive geometry once and reuse it. In React Three Fiber that usually means memoized buffers, deterministic seeds, and low-frequency animation updates.
+
+```tsx
+const positions = useMemo(() => {
+  const points = new Float32Array(count * 3);
+
+  for (let index = 0; index < count; index += 1) {
+    points[index * 3] = seededNoise(index) * 24 - 12;
+  }
+
+  return points;
+}, [count]);
+```
+
+## Use 3D For Meaning
+
+The scene should communicate something about the product: topology, activity, depth, systems, or state. If it only adds color, CSS can probably do the job cheaper.
+
+## Input Remains Sacred
+
+Pointer parallax, scroll reveals, and WebGL updates should be subtle. If the interface feels like it is fighting the user, reduce amplitude before adding more easing.
+
+## Final Thought
+
+The best WebGL UI does not advertise how expensive it is. It feels inevitable, responsive, and integrated with the rest of the system.

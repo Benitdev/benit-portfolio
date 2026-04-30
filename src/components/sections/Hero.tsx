@@ -18,9 +18,11 @@ export function Hero() {
       <div className="absolute inset-0">
         <HeroCanvas />
       </div>
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_25%,rgba(14,165,233,0.12),transparent_32%),linear-gradient(90deg,rgba(3,7,18,0.92),rgba(3,7,18,0.72)_45%,rgba(3,7,18,0.52))]" />
-      <div className="absolute inset-0 grid-overlay opacity-70" />
-      <div className="absolute inset-0 scanlines opacity-35" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_72%_30%,rgba(34,211,238,0.14),transparent_31%),radial-gradient(circle_at_88%_68%,rgba(217,70,239,0.11),transparent_26%),linear-gradient(90deg,rgba(3,7,18,0.94),rgba(3,7,18,0.75)_42%,rgba(3,7,18,0.38)_78%,rgba(3,7,18,0.65))]" />
+      <div className="absolute inset-0 grid-overlay opacity-55" />
+      <div className="absolute inset-0 scanlines opacity-25" />
+      <div className="pointer-events-none absolute right-[7%] top-[18%] hidden h-[52vh] w-[52vh] rounded-full border border-cyan-300/10 shadow-[inset_0_0_60px_rgba(34,211,238,0.05),0_0_70px_rgba(217,70,239,0.06)] lg:block" />
+      <div className="pointer-events-none absolute right-[13%] top-[27%] hidden h-[34vh] w-[34vh] rounded-full border border-fuchsia-300/10 lg:block" />
 
       <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
         <div>
@@ -76,12 +78,20 @@ export function Hero() {
           transition={{ duration: 0.9, delay: 0.35, ease: "easeOut" }}
           className="hidden lg:block"
         >
-          <div className="relative ml-auto aspect-square max-w-lg rounded-lg border border-cyan-300/20 bg-black/25 p-5 shadow-[0_0_80px_rgba(34,211,238,0.12)] backdrop-blur">
+          <div className="relative ml-auto aspect-square max-w-lg rounded-lg border border-cyan-300/20 bg-black/20 p-5 shadow-[0_0_90px_rgba(34,211,238,0.14)] backdrop-blur">
             <div className="absolute -inset-px rounded-lg bg-gradient-to-br from-cyan-300/30 via-transparent to-fuchsia-400/30 opacity-80 blur-sm" />
-            <div className="relative h-full rounded-md border border-white/10 bg-black/45 p-6">
+            <div className="absolute inset-5 rounded-md bg-[linear-gradient(120deg,transparent,rgba(34,211,238,0.08),transparent_42%),radial-gradient(circle_at_80%_20%,rgba(217,70,239,0.16),transparent_26%)]" />
+            <div className="relative h-full rounded-md border border-white/10 bg-black/38 p-6">
               <div className="mb-5 flex items-center gap-2 text-cyan-200">
                 <Terminal className="size-5" />
                 <span className="font-mono text-sm uppercase tracking-[0.24em]">core telemetry</span>
+              </div>
+              <div className="mb-5 grid grid-cols-3 gap-2">
+                {["R3F", "EDGE", "GPU"].map((item) => (
+                  <div key={item} className="rounded-sm border border-white/10 bg-white/[0.035] px-2 py-1.5 text-center font-mono text-[10px] uppercase tracking-[0.18em] text-slate-300">
+                    {item}
+                  </div>
+                ))}
               </div>
               <div className="space-y-4 font-mono text-sm">
                 {["render.pipeline", "api.latency", "edge.cache", "webgl.scene", "deploy.status"].map((item, index) => (
