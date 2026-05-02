@@ -11,8 +11,8 @@ export function SkillsSystems() {
       <div className="mx-auto max-w-7xl">
         <SectionHeading
           eyebrow="Skills / Systems"
-          title="Balanced across product, platform, and performance"
-          copy="The strongest engineering outcomes come from treating UI, services, infrastructure, and runtime behavior as one system."
+          title="Strong where product quality meets engineering discipline"
+          copy="My focus is practical: clean frontend architecture, dependable backend workflows, reusable UI systems, measurable performance wins, and clear collaboration."
         />
 
         <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
@@ -35,8 +35,8 @@ export function SkillsSystems() {
               <div className="absolute inset-[29%] rounded-full bg-[radial-gradient(circle,rgba(34,211,238,0.18),rgba(217,70,239,0.08)_52%,transparent_70%)]" />
               <div className="absolute inset-0 grid place-items-center text-center">
                 <div>
-                  <p className="font-mono text-4xl font-semibold text-white">93</p>
-                  <p className="text-xs uppercase tracking-[0.3em] text-cyan-300">system index</p>
+                  <p className="font-mono text-4xl font-semibold text-white">90</p>
+                  <p className="text-xs uppercase tracking-[0.3em] text-cyan-300">delivery index</p>
                 </div>
               </div>
             </div>

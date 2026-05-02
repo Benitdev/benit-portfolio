@@ -33,11 +33,11 @@ export function Hero() {
             className="mb-6 inline-flex items-center gap-3 rounded-full border border-cyan-300/20 bg-cyan-300/5 px-4 py-2 text-xs font-semibold uppercase tracking-[0.26em] text-cyan-200 backdrop-blur"
           >
             <Cpu className="size-4" />
-            Cybernetic web systems
+            Phan Van Thien - Software Engineer
           </motion.div>
 
           <AnimatedText
-            text="Software Engineer crafting high-performance digital systems"
+            text="Software Engineer building fast, scalable web systems"
             className="max-w-5xl text-balance text-5xl font-semibold leading-[0.98] text-white sm:text-6xl lg:text-7xl"
           />
 
@@ -47,7 +47,7 @@ export function Hero() {
             transition={{ duration: 0.7, delay: 0.55 }}
             className="mt-7 max-w-2xl text-lg leading-8 text-slate-300"
           >
-            I build resilient software, immersive interfaces, and production systems that feel fast, precise, and engineered for scale.
+            I design and ship production web applications with React, Next.js, TypeScript, Golang, and PHP - with a sharp focus on performance, reusable UI systems, and clean collaboration.
           </motion.p>
 
           <motion.div
@@ -87,14 +87,14 @@ export function Hero() {
                 <span className="font-mono text-sm uppercase tracking-[0.24em]">core telemetry</span>
               </div>
               <div className="mb-5 grid grid-cols-3 gap-2">
-                {["R3F", "EDGE", "GPU"].map((item) => (
+                {["REACT", "GOLANG", "PERF"].map((item) => (
                   <div key={item} className="rounded-sm border border-white/10 bg-white/[0.035] px-2 py-1.5 text-center font-mono text-[10px] uppercase tracking-[0.18em] text-slate-300">
                     {item}
                   </div>
                 ))}
               </div>
               <div className="space-y-4 font-mono text-sm">
-                {["render.pipeline", "api.latency", "edge.cache", "webgl.scene", "deploy.status"].map((item, index) => (
+                {["react.system", "api.workflow", "ui.components", "latency.refactor", "agile.delivery"].map((item, index) => (
                   <div key={item}>
                     <div className="mb-2 flex justify-between text-slate-300">
                       <span>{item}</span>

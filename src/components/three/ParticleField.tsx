@@ -16,6 +16,7 @@ function seededNoise(index: number) {
 
 export function ParticleField({ mobile = false }: ParticleFieldProps) {
   const ref = useRef<ThreePoints>(null);
+  const elapsed = useRef(0);
   const count = mobile ? 520 : 1250;
 
   const positions = useMemo(() => {
@@ -28,10 +29,11 @@ export function ParticleField({ mobile = false }: ParticleFieldProps) {
     return points;
   }, [count]);
 
-  useFrame((state) => {
+  useFrame((_, delta) => {
     if (!ref.current) return;
-    ref.current.rotation.y = state.clock.elapsedTime * 0.025;
-    ref.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.12) * 0.035;
+    elapsed.current += delta;
+    ref.current.rotation.y = elapsed.current * 0.025;
+    ref.current.rotation.x = Math.sin(elapsed.current * 0.12) * 0.035;
   });
 
   return (

@@ -11,6 +11,7 @@ import { ParticleField } from "@/components/three/ParticleField";
 
 function SignalPillars({ mobile = false }: { mobile?: boolean }) {
   const group = useRef<Group>(null);
+  const elapsed = useRef(0);
   const pillars = useMemo(() => {
     const count = mobile ? 8 : 14;
 
@@ -27,10 +28,11 @@ function SignalPillars({ mobile = false }: { mobile?: boolean }) {
     });
   }, [mobile]);
 
-  useFrame((state) => {
+  useFrame((_, delta) => {
     if (!group.current) return;
+    elapsed.current += delta;
     group.current.children.forEach((child, index) => {
-      child.scale.y = 0.72 + Math.sin(state.clock.elapsedTime * 1.6 + index * 0.7) * 0.18;
+      child.scale.y = 0.72 + Math.sin(elapsed.current * 1.6 + index * 0.7) * 0.18;
     });
   });
 

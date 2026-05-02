@@ -10,8 +10,8 @@ export function Projects() {
       <div className="mx-auto max-w-7xl">
         <SectionHeading
           eyebrow="Featured Projects"
-          title="Systems with polish, speed, and operational depth"
-          copy="Selected builds that combine product clarity, strong engineering foundations, and the kind of UI detail that makes software feel alive."
+          title="Production work with measurable impact"
+          copy="Selected systems from enterprise accounting, commerce, UI architecture, and performance optimization - built with a pragmatic full-stack mindset."
         />
 
         <div className="grid gap-6 md:grid-cols-2">

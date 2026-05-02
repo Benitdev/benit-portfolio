@@ -10,14 +10,14 @@ export function AuthorCard() {
         </div>
         <div>
           <p className="font-mono text-xs uppercase tracking-[0.22em] text-cyan-300">Author</p>
-          <p className="font-semibold text-white">Benit / Software Engineer</p>
+          <p className="font-semibold text-white">Phan Van Thien / Software Engineer</p>
         </div>
       </div>
       <div className="space-y-2 font-mono text-sm text-slate-300">
         <p>
           <span className="text-fuchsia-300">$</span> focus --systems
         </p>
-        <p className="text-slate-400">frontend, backend, cloud, performance, WebGL</p>
+        <p className="text-slate-400">React, Next.js, TypeScript, Golang, PHP, performance</p>
       </div>
     </GlassCard>
   );

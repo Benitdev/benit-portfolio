@@ -18,6 +18,7 @@ type Node = {
 
 export function DataConstellation({ mobile = false }: { mobile?: boolean }) {
   const group = useRef<Group>(null);
+  const elapsed = useRef(0);
   const nodeCount = mobile ? 10 : 16;
 
   const nodes = useMemo<Node[]>(() => {
@@ -38,10 +39,11 @@ export function DataConstellation({ mobile = false }: { mobile?: boolean }) {
     return nodes.slice(0, -1).map((node, index) => [node.position, nodes[index + 1].position] as const);
   }, [nodes]);
 
-  useFrame((state) => {
+  useFrame((_, delta) => {
     if (!group.current) return;
-    group.current.rotation.y = state.clock.elapsedTime * 0.055;
-    group.current.position.y = Math.sin(state.clock.elapsedTime * 0.45) * 0.08;
+    elapsed.current += delta;
+    group.current.rotation.y = elapsed.current * 0.055;
+    group.current.position.y = Math.sin(elapsed.current * 0.45) * 0.08;
   });
 
   return (

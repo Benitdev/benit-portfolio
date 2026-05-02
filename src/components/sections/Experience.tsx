@@ -11,8 +11,8 @@ export function Experience() {
       <div className="mx-auto max-w-5xl">
         <SectionHeading
           eyebrow="Experience"
-          title="A timeline of shipped systems"
-          copy="From polished interfaces to platform architecture, each phase sharpened the same goal: software that looks premium and behaves reliably."
+          title="A focused path through real product engineering"
+          copy="From frontend foundations to production software at KOZOCOM, my work has centered on reliable delivery, clear collaboration, and faster web systems."
         />
 
         <div className="relative">

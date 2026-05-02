@@ -90,6 +90,27 @@ textarea {
   pointer-events: none;
 }
 
+.card-hover {
+  transform-style: preserve-3d;
+}
+
+.card-hover::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at var(--card-x, 50%) var(--card-y, 0%), rgba(34, 211, 238, 0.2), transparent 32%),
+    radial-gradient(circle at calc(100% - var(--card-x, 50%)) calc(100% - var(--card-y, 0%)), rgba(217, 70, 239, 0.12), transparent 34%);
+  opacity: 0;
+  transition: opacity 420ms ease;
+  pointer-events: none;
+}
+
+.card-hover:hover::after {
+  opacity: 1;
+}
+
 .text-balance {
   text-wrap: balance;
 }

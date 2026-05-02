@@ -11,25 +11,29 @@ export function HologramCore() {
   const inner = useRef<Group>(null);
   const rings = useRef<Group>(null);
   const scanner = useRef<Group>(null);
+  const elapsed = useRef(0);
 
-  useFrame((state) => {
+  useFrame((_, delta) => {
     if (!group.current) return;
-    group.current.rotation.y = state.clock.elapsedTime * 0.16;
-    group.current.rotation.z = Math.sin(state.clock.elapsedTime * 0.35) * 0.08;
+    elapsed.current += delta;
+    const time = elapsed.current;
+
+    group.current.rotation.y = time * 0.16;
+    group.current.rotation.z = Math.sin(time * 0.35) * 0.08;
 
     if (inner.current) {
-      inner.current.rotation.y = -state.clock.elapsedTime * 0.42;
-      inner.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.5) * 0.2;
+      inner.current.rotation.y = -time * 0.42;
+      inner.current.rotation.x = Math.sin(time * 0.5) * 0.2;
     }
 
     if (rings.current) {
-      rings.current.rotation.x = state.clock.elapsedTime * 0.18;
-      rings.current.rotation.y = -state.clock.elapsedTime * 0.24;
+      rings.current.rotation.x = time * 0.18;
+      rings.current.rotation.y = -time * 0.24;
     }
 
     if (scanner.current) {
-      scanner.current.position.y = Math.sin(state.clock.elapsedTime * 1.15) * 0.82;
-      scanner.current.rotation.y = state.clock.elapsedTime * 0.65;
+      scanner.current.position.y = Math.sin(time * 1.15) * 0.82;
+      scanner.current.rotation.y = time * 0.65;
     }
   });
 

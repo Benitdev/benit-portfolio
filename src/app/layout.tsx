@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
+import { BackToTop } from "@/components/ui/BackToTop"
 import { CursorGlow } from "@/components/ui/CursorGlow"
 import { SmoothScroll } from "@/components/ui/SmoothScroll"
 import "./globals.css"
@@ -17,9 +18,9 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "Software Engineer Portfolio | High-Performance Digital Systems",
+  title: "Phan Van Thien | Software Engineer",
   description:
-    "A cyberpunk developer portfolio for a software engineer building high-performance web systems, immersive interfaces, and production-grade platforms.",
+    "Portfolio of Phan Van Thien, a Da Nang based Software Engineer building scalable, high-performance web applications with React, Next.js, TypeScript, Golang, and PHP.",
   keywords: [
     "Software Engineer",
     "Developer Portfolio",
@@ -29,9 +30,9 @@ export const metadata: Metadata = {
     "React",
   ],
   openGraph: {
-    title: "Software Engineer crafting high-performance digital systems",
+    title: "Phan Van Thien - Software Engineer",
     description:
-      "High-end cyberpunk portfolio built with Next.js, Motion, Tailwind CSS, and Three.js.",
+      "Software Engineer focused on production web applications, reusable UI systems, and performance optimization.",
     type: "website",
   },
 }
@@ -49,6 +50,7 @@ export default function RootLayout({
       <body className={`${geistSans.variable} ${geistMono.variable} ${geistSans.className}`}>
         <SmoothScroll />
         <CursorGlow />
+        <BackToTop />
         {children}
       </body>
     </html>

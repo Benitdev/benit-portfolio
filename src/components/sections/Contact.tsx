@@ -13,8 +13,8 @@ export function Contact() {
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="Contact"
-          title="Let’s build something impossible."
-          copy="Send a signal for software architecture, product engineering, immersive interfaces, or high-performance frontend systems."
+          title="Let’s build something sharp."
+          copy="Reach out for frontend engineering, full-stack web applications, UI systems, performance optimization, or product-focused delivery."
         />
 
         <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
@@ -33,12 +33,12 @@ export function Contact() {
                   {label === "Project Brief" ? (
                     <textarea
                       className="min-h-36 resize-none rounded-md border border-white/10 bg-black/45 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-300/70 focus:shadow-[0_0_26px_rgba(34,211,238,0.16)]"
-                      placeholder="Describe the system, launch, or interface you want to build..."
+                      placeholder="Describe the product, feature, or system you want to build..."
                     />
                   ) : (
                     <input
                       className="h-12 rounded-md border border-white/10 bg-black/45 px-4 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-300/70 focus:shadow-[0_0_26px_rgba(34,211,238,0.16)]"
-                      placeholder={label === "Name" ? "Ada Lovelace" : "ada@system.dev"}
+                      placeholder={label === "Name" ? "Your name" : "you@example.com"}
                       type={label === "Email" ? "email" : "text"}
                     />
                   )}
@@ -83,11 +83,11 @@ export function Contact() {
               <p className="font-mono text-sm text-slate-400">$ availability --next</p>
               <p className="mt-4 text-3xl font-semibold text-white">Open for selective builds</p>
               <p className="mt-4 text-sm leading-6 text-slate-300">
-                Best fit: complex frontends, WebGL product moments, typed platforms, performance recovery, and architecture upgrades.
+                Best fit: React/Next.js applications, reusable UI systems, TypeScript frontends, API-connected workflows, and performance-focused refactors.
               </p>
               <div className="mt-6">
-                <NeonButton href="mailto:hello@example.com" variant="secondary">
-                  Start a Build
+                <NeonButton href="mailto:benitdev@gmail.com" variant="secondary">
+                  Start the Conversation
                 </NeonButton>
               </div>
             </GlassCard>

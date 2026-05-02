@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import rehypePrettyCode from "rehype-pretty-code";
@@ -84,6 +85,25 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             </span>
           </div>
         </header>
+
+        {post.coverImage ? (
+          <div className="mx-auto mb-12 max-w-5xl">
+            <GlassCard className="p-2">
+              <div className="relative aspect-video overflow-hidden rounded-md border border-white/10 bg-black/45">
+                <Image
+                  src={post.coverImage}
+                  alt=""
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 1024px, 100vw"
+                  className="object-cover opacity-90 saturate-125"
+                />
+                <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(34,211,238,0.07)_1px,transparent_1px),linear-gradient(rgba(217,70,239,0.055)_1px,transparent_1px)] bg-[size:28px_28px] mix-blend-screen" />
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_20%,rgba(34,211,238,0.12),transparent_36%),linear-gradient(180deg,transparent,rgba(2,6,23,0.28))]" />
+              </div>
+            </GlassCard>
+          </div>
+        ) : null}
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
           <GlassCard className="p-5 sm:p-8 lg:p-10">
