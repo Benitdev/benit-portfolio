@@ -1,25 +1,9 @@
 "use client";
 
-import Lenis from "lenis";
-import { useEffect } from "react";
-
+/**
+ * Native scroll is used site-wide. Lenis was removed — it ran a permanent
+ * requestAnimationFrame loop that competed with the hero WebGL canvas.
+ */
 export function SmoothScroll() {
-  useEffect(() => {
-    const lenis = new Lenis({ lerp: 0.085, smoothWheel: true });
-    let rafId = 0;
-
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    };
-
-    rafId = requestAnimationFrame(raf);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      lenis.destroy();
-    };
-  }, []);
-
   return null;
 }

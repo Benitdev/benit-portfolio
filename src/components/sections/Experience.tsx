@@ -2,38 +2,32 @@
 
 import { motion } from "motion/react";
 import { timeline } from "@/data/portfolio";
-import { GlassCard } from "@/components/ui/GlassCard";
+import { experienceCopy } from "@/data/copy";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
 export function Experience() {
   return (
-    <section id="experience" className="relative px-5 py-24 sm:px-8 lg:px-10">
-      <div className="mx-auto max-w-5xl">
-        <SectionHeading
-          eyebrow="Experience"
-          title="A focused path through real product engineering"
-          copy="From frontend foundations to production software at KOZOCOM, my work has centered on reliable delivery, clear collaboration, and faster web systems."
-        />
+    <section id="experience" className="section-shell">
+      <div className="section-inner max-w-3xl">
+        <SectionHeading title={experienceCopy.title} copy={experienceCopy.subhead} />
 
-        <div className="relative">
-          <div className="absolute left-4 top-0 h-full w-px bg-gradient-to-b from-cyan-300 via-fuchsia-400 to-blue-400 sm:left-1/2" />
+        <div className="relative pl-8">
+          <div className="absolute bottom-2 left-[3px] top-2 w-px bg-gradient-to-b from-accent/50 via-white/10 to-transparent" />
           <div className="space-y-8">
             {timeline.map((item, index) => (
-              <motion.div
+              <motion.article
                 key={item.role}
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-90px" }}
-                transition={{ duration: 0.65, delay: index * 0.08 }}
-                className={`relative grid gap-5 pl-12 sm:grid-cols-2 sm:pl-0 ${index % 2 === 0 ? "" : "sm:[&>div]:col-start-2"}`}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{ duration: 0.6, delay: index * 0.07, ease: [0.16, 1, 0.3, 1] }}
+                className="relative rounded-2xl border border-transparent p-5 transition hover:border-white/[0.06] hover:bg-white/[0.015]"
               >
-                <div className="absolute left-4 top-7 size-4 -translate-x-1/2 rounded-full border border-cyan-200 bg-slate-950 shadow-[0_0_24px_rgba(34,211,238,0.8)] sm:left-1/2" />
-                <GlassCard className="p-6" glow={index % 2 === 0 ? "cyan" : "magenta"}>
-                  <p className="font-mono text-sm uppercase tracking-[0.28em] text-cyan-300">{item.period}</p>
-                  <h3 className="mt-3 text-2xl font-semibold text-white">{item.role}</h3>
-                  <p className="mt-4 text-sm leading-6 text-slate-300">{item.summary}</p>
-                </GlassCard>
-              </motion.div>
+                <span className="absolute -left-[29px] top-7 size-2 rounded-full bg-accent ring-4 ring-ink" />
+                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-500">{item.period}</p>
+                <h3 className="mt-2 text-lg font-semibold text-zinc-50">{item.role}</h3>
+                <p className="mt-3 text-[14px] leading-7 text-zinc-400">{item.summary}</p>
+              </motion.article>
             ))}
           </div>
         </div>

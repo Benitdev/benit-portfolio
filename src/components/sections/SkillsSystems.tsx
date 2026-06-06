@@ -1,75 +1,52 @@
 "use client";
 
 import { motion } from "motion/react";
-import { systems } from "@/data/portfolio";
-import { GlassCard } from "@/components/ui/GlassCard";
-import { SectionHeading } from "@/components/ui/SectionHeading";
+import { principles } from "@/data/portfolio";
+import { approachCopy } from "@/data/copy";
 
 export function SkillsSystems() {
   return (
-    <section id="systems" className="relative px-5 py-24 sm:px-8 lg:px-10">
-      <div className="mx-auto max-w-7xl">
-        <SectionHeading
-          eyebrow="Skills / Systems"
-          title="Strong where product quality meets engineering discipline"
-          copy="My focus is practical: clean frontend architecture, dependable backend workflows, reusable UI systems, measurable performance wins, and clear collaboration."
-        />
+    <section id="approach" className="section-shell overflow-hidden">
+      <div className="section-inner">
+        <div className="grid gap-12 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-90px" }}
+            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:sticky lg:top-28 lg:self-start"
+          >
+            <h2 className="text-balance text-3xl font-semibold leading-[1.06] tracking-[-0.03em] text-zinc-50 sm:text-[2.75rem]">
+              {approachCopy.title}
+            </h2>
+            <p className="mt-5 max-w-sm text-pretty text-[15px] leading-7 text-zinc-400">{approachCopy.subhead}</p>
+          </motion.div>
 
-        <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-          <GlassCard className="p-6">
-            <div className="relative mx-auto aspect-square max-w-md rounded-full border border-cyan-300/20 bg-black/35">
-              {[0, 1, 2].map((ring) => (
-                <div
-                  key={ring}
-                  className="absolute rounded-full border border-white/10"
-                  style={{ inset: `${14 + ring * 14}%` }}
-                />
-              ))}
-              <div className="absolute inset-1/2 h-px w-[86%] -translate-x-1/2 bg-cyan-300/20" />
-              <div className="absolute inset-1/2 h-[86%] w-px -translate-y-1/2 bg-fuchsia-300/20" />
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
-                className="absolute inset-[14%] rounded-full border-t border-cyan-300 shadow-[0_0_28px_rgba(34,211,238,0.24)]"
-              />
-              <div className="absolute inset-[29%] rounded-full bg-[radial-gradient(circle,rgba(34,211,238,0.18),rgba(217,70,239,0.08)_52%,transparent_70%)]" />
-              <div className="absolute inset-0 grid place-items-center text-center">
-                <div>
-                  <p className="font-mono text-4xl font-semibold text-white">90</p>
-                  <p className="text-xs uppercase tracking-[0.3em] text-cyan-300">delivery index</p>
-                </div>
-              </div>
-            </div>
-          </GlassCard>
-
-          <div className="grid gap-4">
-            {systems.map((system, index) => (
-              <motion.div
-                key={system.name}
-                initial={{ opacity: 0, x: 24 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, margin: "-80px" }}
-                transition={{ duration: 0.55, delay: index * 0.06 }}
+          <div className="space-y-4">
+            {principles.map((item, index) => (
+              <motion.article
+                key={item.title}
+                initial={{ opacity: 0, y: 22 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-70px" }}
+                transition={{ duration: 0.6, delay: index * 0.07, ease: [0.16, 1, 0.3, 1] }}
+                className="spotlight-card rounded-2xl border border-white/[0.08] bg-ink-panel p-7 transition hover:border-white/[0.13]"
+                onPointerMove={(event) => {
+                  const rect = event.currentTarget.getBoundingClientRect();
+                  event.currentTarget.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+                  event.currentTarget.style.setProperty("--my", `${event.clientY - rect.top}px`);
+                }}
               >
-                <GlassCard className="p-4">
-                  <div className="mb-3 flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                      <system.icon className="size-5 text-cyan-300" />
-                      <span className="font-medium text-white">{system.name}</span>
-                    </div>
-                    <span className="font-mono text-sm text-fuchsia-200">{system.value}%</span>
+                <div className="flex items-start gap-4">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-white/[0.08] bg-white/[0.02] text-zinc-400">
+                    <item.icon className="size-5" strokeWidth={1.75} />
+                  </span>
+                  <div>
+                    <h3 className="text-lg font-semibold text-zinc-100">{item.title}</h3>
+                    <p className="mt-3 max-w-xl text-[14px] leading-7 text-zinc-400">{item.text}</p>
                   </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-white/10">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      whileInView={{ width: `${system.value}%` }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.9, delay: 0.15 + index * 0.05, ease: "easeOut" }}
-                      className="h-full rounded-full bg-gradient-to-r from-cyan-300 via-blue-400 to-fuchsia-400"
-                    />
-                  </div>
-                </GlassCard>
-              </motion.div>
+                </div>
+              </motion.article>
             ))}
           </div>
         </div>

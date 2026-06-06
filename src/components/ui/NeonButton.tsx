@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type NeonButtonProps = {
@@ -14,16 +14,18 @@ export function NeonButton({ href, children, variant = "primary", className }: N
     <Link
       href={href}
       className={cn(
-        "group relative inline-flex h-12 items-center justify-center gap-2 overflow-hidden rounded-md px-5 text-sm font-semibold uppercase tracking-[0.18em] transition duration-300",
+        "group relative inline-flex h-11 items-center justify-center gap-2 overflow-hidden rounded-full px-6 text-sm font-medium transition duration-300 active:scale-[0.98]",
         variant === "primary"
-          ? "border border-cyan-300/60 bg-cyan-300/10 text-cyan-100 shadow-[0_0_28px_rgba(34,211,238,0.26)] hover:bg-cyan-300/18"
-          : "border border-fuchsia-300/40 bg-white/[0.035] text-fuchsia-100 hover:border-fuchsia-300/70 hover:bg-fuchsia-300/10",
+          ? "bg-accent text-[#1a1206] shadow-[0_8px_32px_-8px_rgba(227,168,87,0.55)] hover:brightness-110"
+          : "border border-white/15 bg-white/[0.02] text-zinc-200 hover:border-white/25 hover:bg-white/[0.05] hover:text-white",
         className,
       )}
     >
-      <span className="absolute inset-0 translate-x-[-120%] bg-gradient-to-r from-transparent via-white/25 to-transparent transition duration-700 group-hover:translate-x-[120%]" />
+      {variant === "primary" ? (
+        <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/0 via-white/25 to-white/0 opacity-0 transition group-hover:opacity-100" />
+      ) : null}
       <span className="relative">{children}</span>
-      <ArrowRight className="relative size-4 transition group-hover:translate-x-1" />
+      <ArrowUpRight className="relative size-4 transition duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
     </Link>
   );
 }

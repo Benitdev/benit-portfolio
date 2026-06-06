@@ -33,7 +33,7 @@ export function GET() {
       <channel>
         <title>Engineering Notes</title>
         <link>${siteUrl}</link>
-        <description>Cyberpunk software engineering notes on systems, frontend performance, cloud, and architecture.</description>
+        <description>Essays on frontend systems, WebGL performance, API design, and cloud operations from Phan Van Thien.</description>
         ${items}
       </channel>
     </rss>`;

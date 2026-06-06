@@ -53,13 +53,13 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const relatedPosts = getRelatedPosts(post);
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-slate-950 text-slate-100">
+    <main className="relative min-h-screen overflow-hidden bg-zinc-950 text-zinc-100">
       <ReadingProgress />
-      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_18%_8%,rgba(34,211,238,0.13),transparent_30%),radial-gradient(circle_at_85%_12%,rgba(217,70,239,0.12),transparent_28%),linear-gradient(180deg,#020617,#030712)]" />
+      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_18%_8%,rgba(245,158,11,0.13),transparent_30%),radial-gradient(circle_at_85%_12%,rgba(245,158,11,0.10),transparent_28%),linear-gradient(180deg,#020617,#030712)]" />
       <div className="pointer-events-none fixed inset-0 grid-overlay opacity-35" />
 
       <article className="relative mx-auto max-w-7xl px-5 py-10 sm:px-8 lg:px-10">
-        <Link href="/blog" className="mb-14 inline-flex items-center gap-2 text-sm text-slate-400 transition hover:text-cyan-100">
+        <Link href="/blog" className="mb-14 inline-flex items-center gap-2 text-sm text-zinc-400 transition hover:text-accent">
           <ArrowLeft className="size-4" />
           Back to engineering notes
         </Link>
@@ -67,20 +67,20 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         <header className="mx-auto mb-14 max-w-4xl text-center">
           <div className="mb-5 flex flex-wrap justify-center gap-2">
             {post.tags.map((tag) => (
-              <span key={tag} className="rounded-sm border border-cyan-300/20 bg-cyan-300/5 px-3 py-1 text-xs uppercase tracking-[0.18em] text-cyan-100">
+              <span key={tag} className="rounded-sm border border-accent/20 bg-accent/5 px-3 py-1 text-xs uppercase tracking-[0.18em] text-accent">
                 {tag}
               </span>
             ))}
           </div>
           <h1 className="text-balance text-4xl font-semibold leading-tight text-white sm:text-6xl">{post.title}</h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-slate-300">{post.description}</p>
-          <div className="mt-7 flex flex-wrap justify-center gap-5 text-sm text-slate-400">
+          <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-zinc-300">{post.description}</p>
+          <div className="mt-7 flex flex-wrap justify-center gap-5 text-sm text-zinc-400">
             <span className="inline-flex items-center gap-2">
-              <CalendarDays className="size-4 text-cyan-300" />
+              <CalendarDays className="size-4 text-accent" />
               {formatPostDate(post.publishedAt)}
             </span>
             <span className="inline-flex items-center gap-2">
-              <Clock className="size-4 text-fuchsia-300" />
+              <Clock className="size-4 text-accent" />
               {post.readingTime}
             </span>
           </div>
@@ -98,8 +98,8 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                   sizes="(min-width: 1024px) 1024px, 100vw"
                   className="object-cover opacity-90 saturate-125"
                 />
-                <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(34,211,238,0.07)_1px,transparent_1px),linear-gradient(rgba(217,70,239,0.055)_1px,transparent_1px)] bg-[size:28px_28px] mix-blend-screen" />
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_20%,rgba(34,211,238,0.12),transparent_36%),linear-gradient(180deg,transparent,rgba(2,6,23,0.28))]" />
+                <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(245,158,11,0.07)_1px,transparent_1px),linear-gradient(rgba(245,158,11,0.055)_1px,transparent_1px)] bg-[size:28px_28px] mix-blend-screen" />
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_20%,rgba(245,158,11,0.12),transparent_36%),linear-gradient(180deg,transparent,rgba(2,6,23,0.28))]" />
               </div>
             </GlassCard>
           </div>
@@ -137,7 +137,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         {relatedPosts.length ? (
           <section className="mt-20">
             <div className="mb-8">
-              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.36em] text-cyan-300">Related</p>
+              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.36em] text-accent">Related</p>
               <h2 className="text-3xl font-semibold text-white">Continue the signal</h2>
             </div>
             <div className="grid gap-6 md:grid-cols-3">

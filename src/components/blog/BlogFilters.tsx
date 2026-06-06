@@ -39,25 +39,25 @@ export function BlogFilters({ posts, tags, featuredSlug }: BlogFiltersProps) {
 
   return (
     <div>
-      <div className="mb-8 overflow-hidden rounded-lg border border-white/10 bg-white/[0.045] shadow-[0_0_44px_rgba(34,211,238,0.08)] backdrop-blur-xl">
+      <div className="mb-8 overflow-hidden rounded-lg border border-white/10 bg-white/[0.045] backdrop-blur-xl">
         <div className="flex items-center justify-between gap-4 border-b border-white/10 px-4 py-3 sm:px-5">
           <div className="flex items-center gap-3">
-            <span className="grid size-9 place-items-center rounded-md border border-cyan-300/25 bg-cyan-300/10 text-cyan-200">
+            <span className="grid size-9 place-items-center rounded-md border border-accent/25 bg-accent/10 text-accent">
               <SlidersHorizontal className="size-4" />
             </span>
             <div>
-              <p className="font-mono text-xs uppercase tracking-[0.24em] text-cyan-300">Signal Filter</p>
-              <p className="text-xs text-slate-500">Search notes by topic, system, or stack</p>
+              <p className="font-mono text-xs uppercase tracking-[0.24em] text-accent">Signal Filter</p>
+              <p className="text-xs text-zinc-500">Search notes by topic, system, or stack</p>
             </div>
           </div>
-          <div className="hidden rounded-sm border border-fuchsia-300/20 bg-fuchsia-300/5 px-3 py-1.5 font-mono text-xs uppercase tracking-[0.18em] text-fuchsia-100 sm:block">
+          <div className="hidden rounded-sm border border-accent/20 bg-accent/5 px-3 py-1.5 font-mono text-xs uppercase tracking-[0.18em] text-accent sm:block">
             {filteredPosts.length} result{filteredPosts.length === 1 ? "" : "s"}
           </div>
         </div>
 
         <div className="grid gap-5 p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_minmax(360px,620px)] lg:items-start">
           <label className="group relative block min-w-0">
-            <span className="pointer-events-none absolute left-4 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full border border-cyan-300/20 bg-cyan-300/10 text-cyan-200 transition group-focus-within:border-cyan-300/50 group-focus-within:shadow-[0_0_22px_rgba(34,211,238,0.22)]">
+            <span className="pointer-events-none absolute left-4 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full border border-accent/20 bg-accent/10 text-accent transition group-focus-within:border-accent/50">
               <Search className="size-4" />
             </span>
             <input
@@ -65,14 +65,14 @@ export function BlogFilters({ posts, tags, featuredSlug }: BlogFiltersProps) {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search: WebGL, TypeScript, edge, cloud..."
-              className="h-14 w-full min-w-0 rounded-md border border-white/10 bg-black/45 pl-16 pr-12 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-300/70 focus:bg-black/60 focus:shadow-[0_0_34px_rgba(34,211,238,0.14)]"
+              className="h-14 w-full min-w-0 rounded-md border border-white/10 bg-black/45 pl-16 pr-12 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-accent/70 focus:bg-black/60"
             />
             {query ? (
               <button
                 type="button"
                 onClick={() => setQuery("")}
                 aria-label="Clear search"
-                className="absolute right-3 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-slate-400 transition hover:border-fuchsia-300/40 hover:text-fuchsia-100"
+                className="absolute right-3 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-zinc-400 transition hover:border-accent/40 hover:text-accent"
               >
                 <X className="size-4" />
               </button>
@@ -81,10 +81,10 @@ export function BlogFilters({ posts, tags, featuredSlug }: BlogFiltersProps) {
 
           <div className="min-w-0 rounded-md border border-white/10 bg-black/25 p-2.5">
             <div className="mb-2 flex items-center justify-between gap-3 px-1.5">
-              <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-slate-500">
+              <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-zinc-500">
                 Topic Matrix
               </span>
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-cyan-300/80">
+              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-accent/80">
                 {activeTag}
               </span>
             </div>
@@ -101,20 +101,20 @@ export function BlogFilters({ posts, tags, featuredSlug }: BlogFiltersProps) {
                     className={cn(
                       "group/tag relative h-11 min-w-0 overflow-hidden rounded-md border px-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] transition",
                       isActive
-                        ? "border-cyan-300/70 bg-cyan-300/12 text-cyan-50 shadow-[0_0_24px_rgba(34,211,238,0.18)]"
-                        : "border-white/10 bg-white/[0.035] text-slate-400 hover:border-fuchsia-300/50 hover:bg-fuchsia-300/10 hover:text-fuchsia-100",
+                        ? "border-accent/70 bg-accent/12 text-accent"
+                        : "border-white/10 bg-white/[0.035] text-zinc-400 hover:border-accent/50 hover:bg-accent/10 hover:text-accent",
                     )}
                   >
-                    <span className="absolute inset-y-2 left-0 w-px bg-gradient-to-b from-transparent via-cyan-300/70 to-transparent opacity-0 transition group-hover/tag:opacity-100" />
+                    <span className="absolute inset-y-2 left-0 w-px bg-gradient-to-b from-transparent via-accent/70 to-transparent opacity-0 transition group-hover/tag:opacity-100" />
                     <span
                       className={cn(
                         "absolute right-2 top-1/2 size-1.5 -translate-y-1/2 rounded-full transition",
-                        isActive ? "bg-cyan-200 shadow-[0_0_14px_rgba(34,211,238,0.9)]" : "bg-slate-700 group-hover/tag:bg-fuchsia-200",
+                        isActive ? "bg-accent" : "bg-zinc-700 group-hover/tag:bg-accent",
                       )}
                     />
                     <span className="relative block truncate pr-4">{tag}</span>
                     {isActive ? (
-                      <span className="absolute inset-x-2 bottom-0 h-px bg-gradient-to-r from-transparent via-cyan-200 to-transparent" />
+                      <span className="absolute inset-x-2 bottom-0 h-px bg-gradient-to-r from-transparent via-accent to-transparent" />
                     ) : null}
                   </button>
                 )
@@ -124,10 +124,10 @@ export function BlogFilters({ posts, tags, featuredSlug }: BlogFiltersProps) {
         </div>
 
         {hasActiveFilter ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-4 py-3 text-xs text-slate-400 sm:px-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-4 py-3 text-xs text-zinc-400 sm:px-5">
             <span>
-              Filtering by <span className="text-cyan-200">{query.trim() || "any query"}</span> in{" "}
-              <span className="text-fuchsia-200">{activeTag}</span>
+              Filtering by <span className="text-accent">{query.trim() || "any query"}</span> in{" "}
+              <span className="text-accent">{activeTag}</span>
             </span>
             <button
               type="button"
@@ -135,7 +135,7 @@ export function BlogFilters({ posts, tags, featuredSlug }: BlogFiltersProps) {
                 setQuery("")
                 setActiveTag("All")
               }}
-              className="inline-flex items-center gap-2 rounded-sm border border-white/10 bg-white/[0.035] px-3 py-1.5 text-slate-300 transition hover:border-cyan-300/40 hover:text-cyan-100"
+              className="inline-flex items-center gap-2 rounded-sm border border-white/10 bg-white/[0.035] px-3 py-1.5 text-zinc-300 transition hover:border-accent/40 hover:text-accent"
             >
               <X className="size-3.5" />
               Reset
@@ -143,7 +143,7 @@ export function BlogFilters({ posts, tags, featuredSlug }: BlogFiltersProps) {
           </div>
         ) : null}
 
-        <div className="block border-t border-white/10 px-4 py-3 font-mono text-xs uppercase tracking-[0.18em] text-fuchsia-100 sm:hidden">
+        <div className="block border-t border-white/10 px-4 py-3 font-mono text-xs uppercase tracking-[0.18em] text-accent sm:hidden">
           {filteredPosts.length} result{filteredPosts.length === 1 ? "" : "s"}
         </div>
       </div>
@@ -155,7 +155,7 @@ export function BlogFilters({ posts, tags, featuredSlug }: BlogFiltersProps) {
           ))}
         </div>
       ) : (
-        <div className="rounded-lg border border-white/10 bg-white/[0.035] p-8 text-center text-slate-300">
+        <div className="rounded-lg border border-white/10 bg-white/[0.035] p-8 text-center text-zinc-300">
           No notes match that signal.
         </div>
       )}

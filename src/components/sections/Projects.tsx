@@ -1,23 +1,25 @@
 "use client";
 
 import { projects } from "@/data/portfolio";
+import { projectsCopy } from "@/data/copy";
 import { ProjectCard } from "@/components/ui/ProjectCard";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
 export function Projects() {
-  return (
-    <section id="projects" className="relative px-5 py-24 sm:px-8 lg:px-10">
-      <div className="mx-auto max-w-7xl">
-        <SectionHeading
-          eyebrow="Featured Projects"
-          title="Production work with measurable impact"
-          copy="Selected systems from enterprise accounting, commerce, UI architecture, and performance optimization - built with a pragmatic full-stack mindset."
-        />
+  const [featured, ...rest] = projects;
 
-        <div className="grid gap-6 md:grid-cols-2">
-          {projects.map((project, index) => (
-            <ProjectCard key={project.title} project={project} index={index} />
-          ))}
+  return (
+    <section id="projects" className="section-shell">
+      <div className="section-inner">
+        <SectionHeading title={projectsCopy.title} copy={projectsCopy.subhead} />
+
+        <div className="grid gap-4">
+          <ProjectCard project={featured} index={0} featured />
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {rest.map((project, index) => (
+              <ProjectCard key={project.title} project={project} index={index + 1} />
+            ))}
+          </div>
         </div>
       </div>
     </section>

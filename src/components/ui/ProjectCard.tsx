@@ -1,64 +1,99 @@
 "use client";
 
-import { GitBranch, RadioTower } from "lucide-react";
 import { motion } from "motion/react";
-import { GlassCard } from "@/components/ui/GlassCard";
+import { ArrowUpRight } from "lucide-react";
+import { projectsCopy } from "@/data/copy";
+import { cn } from "@/lib/utils";
 
 type ProjectCardProps = {
   project: {
     title: string;
+    client: string;
+    year: string;
     description: string;
-    tags: string[];
-    accent: string;
+    impact: string;
+    stack: string[];
   };
   index: number;
+  featured?: boolean;
 };
 
-export function ProjectCard({ project, index }: ProjectCardProps) {
+export function ProjectCard({ project, index, featured = false }: ProjectCardProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
+    <motion.article
+      initial={{ opacity: 0, y: 26 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.6, delay: index * 0.08 }}
-      whileHover={{ y: -10, rotateX: 3, rotateY: -3, scale: 1.01 }}
-      className="h-full [transform-style:preserve-3d]"
+      viewport={{ once: true, margin: "-70px" }}
+      transition={{ duration: 0.65, delay: index * 0.06, ease: [0.16, 1, 0.3, 1] }}
+      className={cn("h-full", featured && "lg:col-span-full")}
     >
-      <GlassCard className="group flex h-full flex-col p-5">
-        <div className="relative mb-6 aspect-video overflow-hidden rounded-md border border-white/10 bg-black/45">
-          <div className={`absolute inset-x-6 top-6 h-1 bg-gradient-to-r ${project.accent} blur-sm`} />
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[size:22px_22px] transition duration-500 group-hover:scale-110" />
-          <div className={`absolute inset-10 rounded-full bg-gradient-to-r ${project.accent} opacity-25 blur-3xl transition duration-500 group-hover:opacity-45`} />
-          <div className="absolute -left-1/3 top-0 h-full w-1/3 skew-x-[-18deg] bg-white/12 blur-md transition duration-700 group-hover:left-[130%]" />
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="relative size-24 rounded-full border border-cyan-300/35 bg-cyan-300/5 shadow-[0_0_44px_rgba(34,211,238,0.16)] transition duration-500 group-hover:scale-110 group-hover:rotate-45 group-hover:shadow-[0_0_58px_rgba(34,211,238,0.28)]">
-              <div className="absolute inset-4 rounded-full border border-fuchsia-300/35 transition duration-500 group-hover:scale-75" />
-              <div className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-cyan-200/30" />
-              <div className="absolute left-0 top-1/2 h-px w-full -translate-y-1/2 bg-fuchsia-200/30" />
+      <div
+        className={cn(
+          "spotlight-card group relative flex h-full overflow-hidden rounded-2xl border border-white/[0.08] bg-ink-panel transition duration-500 hover:border-white/[0.14]",
+          featured ? "flex-col gap-6 p-8 lg:flex-row lg:items-stretch lg:p-10" : "flex-col p-7",
+        )}
+        onPointerMove={(event) => {
+          const rect = event.currentTarget.getBoundingClientRect();
+          event.currentTarget.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+          event.currentTarget.style.setProperty("--my", `${event.clientY - rect.top}px`);
+        }}
+      >
+        {featured ? (
+          <div
+            className="relative min-h-[180px] overflow-hidden rounded-xl border border-white/[0.06] bg-[radial-gradient(circle_at_30%_30%,rgba(227,168,87,0.18),transparent_60%),#121214] lg:min-h-0 lg:w-[42%]"
+            aria-hidden
+          >
+            <div className="absolute inset-0 grid-bg opacity-50" />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="size-28 rounded-full border border-accent/30 bg-accent/5 shadow-[0_0_80px_rgba(227,168,87,0.2)]" />
+              <div className="absolute size-40 rounded-full border border-white/[0.06]" />
             </div>
           </div>
-        </div>
+        ) : null}
 
-        <h3 className="text-xl font-semibold text-white transition duration-300 group-hover:text-cyan-100">{project.title}</h3>
-        <p className="mt-3 flex-1 text-sm leading-6 text-slate-300">{project.description}</p>
+        <div className="flex flex-1 flex-col">
+          <div className="flex items-center justify-between font-mono text-xs text-zinc-600">
+            <span>{String(index + 1).padStart(2, "0")}</span>
+            <span>{project.year}</span>
+          </div>
 
-        <div className="mt-5 flex flex-wrap gap-2">
-          {project.tags.map((tag) => (
-            <span key={tag} className="rounded-sm border border-cyan-300/20 bg-cyan-300/5 px-2.5 py-1 text-xs text-cyan-100 transition duration-300 group-hover:border-cyan-300/45 group-hover:bg-cyan-300/10">
-              {tag}
-            </span>
-          ))}
-        </div>
+          <h3
+            className={cn(
+              "mt-5 font-semibold text-zinc-50 transition group-hover:text-white",
+              featured ? "text-2xl tracking-[-0.02em] lg:text-3xl" : "text-xl",
+            )}
+          >
+            {project.title}
+          </h3>
+          <p className="mt-1.5 text-[13px] font-medium text-accent/90">{project.client}</p>
+          <p className={cn("mt-4 flex-1 text-zinc-400", featured ? "max-w-2xl text-[15px] leading-7" : "text-[14px] leading-7")}>
+            {project.description}
+          </p>
 
-        <div className="mt-6 flex gap-3">
-          <a className="inline-flex items-center gap-2 text-sm text-slate-200 transition hover:text-cyan-200" href="https://github.com/benitdev">
-            <GitBranch className="size-4" /> GitHub
-          </a>
-          <a className="inline-flex items-center gap-2 text-sm text-slate-200 transition hover:text-fuchsia-200" href="https://example.com/">
-            <RadioTower className="size-4" /> Demo
-          </a>
+          <div className="mt-6 flex items-center justify-between gap-4 border-t border-white/[0.07] pt-5">
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">Impact</span>
+            <span className="text-right text-[13px] font-medium text-zinc-200">{project.impact}</span>
+          </div>
+
+          <div className="mt-5 flex flex-wrap gap-2">
+            {project.stack.map((tag) => (
+              <span
+                key={tag}
+                className="rounded-full border border-white/[0.08] bg-white/[0.02] px-2.5 py-1 text-xs text-zinc-400"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+
+          {featured ? (
+            <div className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-accent-soft transition group-hover:gap-2.5">
+              {projectsCopy.featuredLabel}
+              <ArrowUpRight className="size-4" />
+            </div>
+          ) : null}
         </div>
-      </GlassCard>
-    </motion.div>
+      </div>
+    </motion.article>
   );
 }
