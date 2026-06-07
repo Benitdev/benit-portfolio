@@ -38,6 +38,7 @@ export const metadata: Metadata = {
       "Production interfaces, real-time WebGL, shared design systems, and performance improvements with measurable results.",
     type: "website",
   },
+  manifest: "/manifest.webmanifest",
 }
 
 export const viewport: Viewport = {

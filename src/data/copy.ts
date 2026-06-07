@@ -1,10 +1,8 @@
 export const heroCopy = {
-  badge: "Open to full-time roles and contract work",
-  headline: "Web products that load fast and hold up in production.",
-  highlight: "load fast",
+  statement: "Fast interfaces for products that cannot afford to feel slow.",
   subhead:
-    "Frontend-focused software engineer in Da Nang. I build React, Next.js, and WebGL for teams that need fast interfaces without rework.",
-  primaryCta: "View work",
+    "I turn complex requirements into clear, measurable, production-ready digital systems.",
+  primaryCta: "View selected work",
   secondaryCta: "Get in touch",
 };
 

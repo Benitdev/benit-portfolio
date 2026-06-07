@@ -54,12 +54,22 @@ export function BlogCard({ post, index = 0, featured = false }: BlogCardProps) {
               </span>
             </div>
 
-            <h3 className={`mt-3 text-balance font-semibold text-zinc-50 transition group-hover:text-white ${featured ? "text-2xl" : "text-lg"}`}>
+            <h3
+              className={`mt-3 text-balance font-semibold text-zinc-50 transition group-hover:text-white ${
+                featured ? "text-2xl" : "min-h-14 line-clamp-2 text-lg"
+              }`}
+            >
               {post.title}
             </h3>
-            <p className="mt-2 flex-1 text-sm leading-6 text-zinc-400">{post.description}</p>
+            <p
+              className={`mt-2 flex-1 text-sm leading-6 text-zinc-400 ${
+                featured ? "" : "line-clamp-3"
+              }`}
+            >
+              {post.description}
+            </p>
 
-            <span className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-medium text-accent">
+            <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-[13px] font-medium text-accent">
               Read article
               <ArrowUpRight className="size-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </span>

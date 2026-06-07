@@ -25,7 +25,7 @@ export function GlassCard({ className, children, interactive = true, ...props }:
       )}
       {...props}
     >
-      <div className="relative">{children}</div>
+      <div className="relative h-full">{children}</div>
     </div>
   );
 }

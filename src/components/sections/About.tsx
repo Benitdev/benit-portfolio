@@ -35,10 +35,10 @@ export function About() {
               <motion.div
                 whileHover={reduce ? undefined : { scale: 1.04, rotate: 1 }}
                 transition={springSoft}
-                className="relative size-24 shrink-0 overflow-hidden rounded-2xl border border-white/10 shadow-[0_20px_60px_-20px_rgba(227,168,87,0.35)]"
+                className="relative size-24 shrink-0 overflow-hidden rounded-lg border border-accent/30 bg-ink shadow-[0_20px_60px_-20px_rgba(227,168,87,0.48)]"
               >
                 <Image
-                  src="/images/avatar-cyberpunk.png"
+                  src="/images/avatar-gold-tech.png"
                   alt="Phan Van Thien"
                   fill
                   sizes="96px"

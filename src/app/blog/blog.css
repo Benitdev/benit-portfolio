@@ -4,3 +4,232 @@
 
 /* Tailwind v4 must scan Fumadocs UI's compiled classes (required under pnpm). */
 @source "../../../node_modules/fumadocs-ui/dist/**/*.js";
+
+.blog-grid-mask {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: linear-gradient(to bottom, black, transparent 92%);
+}
+
+.engineering-prose {
+  --tw-prose-body: #a1a1aa;
+  --tw-prose-headings: #fafafa;
+  --tw-prose-links: #e3a857;
+  --tw-prose-bold: #f4f4f5;
+  --tw-prose-counters: #e3a857;
+  --tw-prose-bullets: #e3a857;
+  --tw-prose-hr: rgba(255, 255, 255, 0.1);
+  --tw-prose-quotes: #d4d4d8;
+  --tw-prose-quote-borders: #e3a857;
+  --tw-prose-code: #f0c283;
+  --tw-prose-pre-code: #d4d4d8;
+  --tw-prose-pre-bg: #0d0d0f;
+  --tw-prose-th-borders: rgba(227, 168, 87, 0.25);
+  --tw-prose-td-borders: rgba(255, 255, 255, 0.08);
+  max-width: none;
+  color: #a1a1aa;
+  font-size: 1rem;
+  line-height: 1.9;
+  counter-reset: article-section;
+}
+
+.engineering-prose > p:first-child {
+  margin-bottom: 3rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  padding-bottom: 2.25rem;
+  color: #d4d4d8;
+  font-size: 1.15rem;
+  line-height: 1.85;
+}
+
+.engineering-prose > p:first-child::first-letter {
+  float: left;
+  margin-right: 0.6rem;
+  padding-top: 0.25rem;
+  color: #e3a857;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 3.4rem;
+  font-weight: 500;
+  line-height: 0.8;
+}
+
+.engineering-prose h2 {
+  counter-increment: article-section;
+  position: relative;
+  margin-top: 5rem;
+  margin-bottom: 1.6rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 2rem;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+}
+
+.engineering-prose h2::before {
+  content: "0" counter(article-section);
+  display: block;
+  margin-bottom: 0.9rem;
+  color: #e3a857;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+}
+
+.engineering-prose h3 {
+  margin-top: 3rem;
+  margin-bottom: 1rem;
+  color: #f0c283;
+  font-size: 1.25rem;
+  letter-spacing: -0.025em;
+}
+
+.engineering-prose p {
+  margin-top: 1.3rem;
+  margin-bottom: 1.3rem;
+  text-wrap: pretty;
+}
+
+.engineering-prose strong {
+  color: #ededee;
+  font-weight: 600;
+}
+
+.engineering-prose a {
+  text-decoration-color: rgba(227, 168, 87, 0.35);
+  text-underline-offset: 0.25em;
+  transition: color 180ms ease, text-decoration-color 180ms ease;
+}
+
+.engineering-prose a:hover {
+  color: #f0c283;
+  text-decoration-color: #e3a857;
+}
+
+.engineering-prose ul,
+.engineering-prose ol {
+  margin-block: 1.7rem;
+  padding-left: 1.4rem;
+}
+
+.engineering-prose li {
+  margin-block: 0.7rem;
+  padding-left: 0.45rem;
+}
+
+.engineering-prose li::marker {
+  color: #e3a857;
+  font-family: var(--font-geist-mono), monospace;
+}
+
+.engineering-prose blockquote {
+  position: relative;
+  margin-block: 2.75rem;
+  border-left: 1px solid #e3a857;
+  background:
+    linear-gradient(90deg, rgba(227, 168, 87, 0.08), transparent 75%),
+    rgba(255, 255, 255, 0.012);
+  padding: 1.5rem 1.5rem 1.5rem 2rem;
+  color: #d4d4d8;
+  font-style: normal;
+}
+
+.engineering-prose blockquote::before {
+  content: "FIELD NOTE";
+  display: block;
+  margin-bottom: 0.75rem;
+  color: #e3a857;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.2em;
+}
+
+.engineering-prose blockquote p {
+  margin: 0;
+}
+
+.engineering-prose :not(pre) > code {
+  border: 1px solid rgba(227, 168, 87, 0.2);
+  background: rgba(227, 168, 87, 0.07);
+  padding: 0.16rem 0.38rem;
+  color: #f0c283;
+  font-size: 0.85em;
+  font-weight: 500;
+}
+
+.engineering-prose pre {
+  position: relative;
+  margin-block: 2.5rem;
+  overflow-x: auto;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top-color: rgba(227, 168, 87, 0.38);
+  border-radius: 0;
+  background: #0d0d0f !important;
+  padding: 2.8rem 1.35rem 1.35rem;
+  box-shadow: 0 28px 70px -42px rgba(227, 168, 87, 0.25);
+}
+
+.engineering-prose pre::before {
+  content: "CODE / TYPESCRIPT";
+  position: absolute;
+  left: 1.35rem;
+  top: 0.9rem;
+  color: rgba(227, 168, 87, 0.75);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.18em;
+}
+
+.engineering-prose pre::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 2.25rem;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.engineering-prose pre code {
+  font-size: 0.78rem;
+  line-height: 1.75;
+}
+
+.engineering-prose hr {
+  margin-block: 4rem;
+}
+
+.engineering-prose table {
+  margin-block: 2.5rem;
+  font-size: 0.875rem;
+}
+
+.engineering-prose th {
+  color: #f0c283;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 640px) {
+  .engineering-prose {
+    font-size: 0.95rem;
+    line-height: 1.85;
+  }
+
+  .engineering-prose > p:first-child {
+    font-size: 1.05rem;
+  }
+
+  .engineering-prose h2 {
+    margin-top: 4rem;
+  }
+
+  .engineering-prose pre {
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
+  }
+}

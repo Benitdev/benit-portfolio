@@ -4,11 +4,11 @@ import { Contact } from "@/components/sections/Contact";
 import { Experience } from "@/components/sections/Experience";
 import { Hero } from "@/components/sections/Hero";
 import { Projects } from "@/components/sections/Projects";
+import { ProofBand } from "@/components/sections/ProofBand";
 import { SkillsSystems } from "@/components/sections/SkillsSystems";
 import { TechStack } from "@/components/sections/TechStack";
 import { Footer } from "@/components/ui/Footer";
 import { Nav } from "@/components/ui/Nav";
-import { TechMarquee } from "@/components/ui/TechMarquee";
 
 export default function Home() {
   return (
@@ -17,7 +17,7 @@ export default function Home() {
       <Nav />
       <div className="relative z-10">
         <Hero />
-        <TechMarquee />
+        <ProofBand />
         <About />
         <Projects />
         <TechStack />

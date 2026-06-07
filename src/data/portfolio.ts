@@ -28,7 +28,7 @@ export const profileSignals = [
   { label: "Name", value: "Phan Van Thien" },
   { label: "Based in", value: "Da Nang, Vietnam" },
   { label: "Frontend", value: "React, Next.js, TypeScript" },
-  { label: "Graphics", value: "Three.js, React Three Fiber, GLSL" },
+  { label: "Backend", value: "Golang, Node.js, PHP" },
 ];
 
 export const toolkitGroups = [
