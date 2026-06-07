@@ -3,48 +3,25 @@
 import { Activity, Gauge, Layers3, Server, Sparkles, Users } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { stats } from "@/data/portfolio";
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { easeOut, fadeUpItem, staggerContainer } from "@/lib/motion";
 
 const metricDetails = [
-  {
-    icon: Activity,
-    eyebrow: "Production tenure",
-    note: "Enterprise finance and B2B commerce",
-    visual: "timeline",
-  },
-  {
-    icon: Gauge,
-    eyebrow: "Measured improvement",
-    note: "Core workflow responsiveness",
-    visual: "delta",
-  },
-  {
-    icon: Users,
-    eyebrow: "Delivery scale",
-    note: "Cross-functional Agile collaboration",
-    visual: "team",
-  },
+  { icon: Activity, visual: "timeline" },
+  { icon: Gauge, visual: "delta" },
+  { icon: Users, visual: "team" },
 ] as const;
 
 const capabilityGroups = [
-  {
-    icon: Layers3,
-    label: "Interface systems",
-    tools: ["React", "Next.js", "TypeScript", "Three.js", "GLSL"],
-  },
-  {
-    icon: Server,
-    label: "Services & data",
-    tools: ["Golang", "Node.js", "PHP", "REST APIs", "SQL"],
-  },
-  {
-    icon: Sparkles,
-    label: "Delivery craft",
-    tools: ["Storybook", "Tailwind", "Profiling", "Docker", "Agile"],
-  },
+  { icon: Layers3, tools: ["React", "Next.js", "TypeScript", "Three.js", "GLSL"] },
+  { icon: Server, tools: ["Golang", "Node.js", "PHP", "REST APIs", "SQL"] },
+  { icon: Sparkles, tools: ["Storybook", "Tailwind", "Profiling", "Docker", "Agile"] },
 ];
 
 function EvidenceVisual({ type, reduce }: { type: (typeof metricDetails)[number]["visual"]; reduce: boolean | null }) {
+  const { dict } = useLanguage();
+  const t = dict.proof;
+
   if (type === "timeline") {
     return (
       <div className="relative h-14" aria-hidden>
@@ -56,7 +33,7 @@ function EvidenceVisual({ type, reduce }: { type: (typeof metricDetails)[number]
           className="absolute inset-x-0 top-4 h-px origin-left bg-gradient-to-r from-accent/70 via-accent/35 to-white/[0.08]"
         />
         <div className="relative grid grid-cols-4">
-          {["2022", "2023", "2024", "NOW"].map((year, index) => (
+          {["2022", "2023", "2024", t.timelineNow].map((year, index) => (
             <motion.div
               key={year}
               initial={reduce ? false : { opacity: 0, y: 5 }}
@@ -92,7 +69,7 @@ function EvidenceVisual({ type, reduce }: { type: (typeof metricDetails)[number]
           transition={{ duration: 0.55, ease: easeOut }}
           className="border-l border-white/[0.1] pl-3"
         >
-          <span className="block font-mono text-[8px] uppercase tracking-[0.15em] text-zinc-700">Baseline</span>
+          <span className="block font-mono text-[8px] uppercase tracking-[0.15em] text-zinc-700">{t.deltaBaseline}</span>
           <span className="mt-1 block text-lg font-medium tabular-nums text-zinc-500">100</span>
         </motion.div>
         <div className="flex items-center gap-1">
@@ -115,7 +92,7 @@ function EvidenceVisual({ type, reduce }: { type: (typeof metricDetails)[number]
           transition={{ duration: 0.55, delay: 0.14, ease: easeOut }}
           className="border-l border-accent/35 pl-3"
         >
-          <span className="block font-mono text-[8px] uppercase tracking-[0.15em] text-accent/55">Optimized</span>
+          <span className="block font-mono text-[8px] uppercase tracking-[0.15em] text-accent/55">{t.deltaOptimized}</span>
           <span className="mt-1 block text-lg font-medium tabular-nums text-accent-soft">70</span>
         </motion.div>
       </div>
@@ -139,18 +116,20 @@ function EvidenceVisual({ type, reduce }: { type: (typeof metricDetails)[number]
         ))}
       </div>
       <div className="border-l border-white/[0.08] pl-4 text-right">
-        <span className="block font-mono text-[8px] uppercase tracking-[0.14em] text-zinc-700">Squad topology</span>
-        <span className="mt-1 block font-mono text-[9px] uppercase tracking-[0.12em] text-accent/60">4 disciplines</span>
+        <span className="block font-mono text-[8px] uppercase tracking-[0.14em] text-zinc-700">{t.squadTopology}</span>
+        <span className="mt-1 block font-mono text-[9px] uppercase tracking-[0.12em] text-accent/60">{t.squadDisciplines}</span>
       </div>
     </div>
   );
 }
 
 export function ProofBand() {
+  const { dict } = useLanguage();
+  const t = dict.proof;
   const reduce = useReducedMotion();
 
   return (
-    <section aria-label="Production proof and core capabilities" className="relative overflow-hidden border-y border-white/[0.07] bg-ink-soft/80">
+    <section aria-label={t.badge} className="relative overflow-hidden border-y border-white/[0.07] bg-ink-soft/80">
       <div className="pointer-events-none absolute inset-0 grid-bg opacity-20" aria-hidden />
       <div
         className="pointer-events-none absolute -right-32 -top-48 size-[34rem] rounded-full bg-accent/[0.055] blur-[120px]"
@@ -168,13 +147,13 @@ export function ProofBand() {
           >
             <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.18em] text-accent/75">
               <span className="size-1.5 rounded-full bg-accent shadow-[0_0_12px_rgba(227,168,87,0.65)]" />
-              Proof in production
+              {t.badge}
             </div>
             <h2 className="mt-5 max-w-sm text-3xl font-semibold leading-[1.08] tracking-[-0.03em] text-zinc-50 sm:text-[2.5rem]">
-              Outcomes that survived real users.
+              {t.title}
             </h2>
             <p className="mt-5 max-w-sm text-sm leading-7 text-zinc-500">
-              Measured performance, shared foundations, and delivery experience from software used in daily operations.
+              {t.subhead}
             </p>
           </motion.header>
 
@@ -191,7 +170,7 @@ export function ProofBand() {
 
               return (
                 <motion.div
-                  key={stat.label}
+                  key={index}
                   variants={fadeUpItem}
                   className="group relative flex min-h-64 flex-col border-b border-white/[0.08] px-5 py-6 transition-colors last:border-b-0 hover:bg-white/[0.015] sm:border-b-0 sm:border-r sm:px-6"
                 >
@@ -202,15 +181,15 @@ export function ProofBand() {
                     <span className="font-mono text-[10px] tabular-nums text-zinc-700">0{index + 1}</span>
                   </div>
 
-                  <dt className="mt-7 font-mono text-[10px] uppercase tracking-[0.16em] text-accent/65">{detail.eyebrow}</dt>
+                  <dt className="mt-7 font-mono text-[10px] uppercase tracking-[0.16em] text-accent/65">{t.stats[index].eyebrow}</dt>
                   <dd className="mt-2 text-4xl font-semibold tracking-[-0.045em] text-zinc-50 tabular-nums sm:text-5xl">
                     {stat.value}
                   </dd>
-                  <p className="mt-3 text-sm leading-6 text-zinc-400">{stat.label}</p>
+                  <p className="mt-3 text-sm leading-6 text-zinc-400">{t.stats[index].label}</p>
 
                   <div className="mt-auto pt-7">
                     <EvidenceVisual type={detail.visual} reduce={reduce} />
-                    <p className="mt-3 border-t border-white/[0.06] pt-3 text-[11px] leading-5 text-zinc-600">{detail.note}</p>
+                    <p className="mt-3 border-t border-white/[0.06] pt-3 text-[11px] leading-5 text-zinc-600">{t.stats[index].note}</p>
                   </div>
                 </motion.div>
               );
@@ -226,20 +205,20 @@ export function ProofBand() {
           className="grid px-5 pt-10 sm:px-8 lg:grid-cols-[0.45fr_1.55fr] lg:px-0"
         >
           <motion.div variants={fadeUpItem} className="pb-7 lg:pb-0">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-accent/70">Capability map</p>
-            <p className="mt-3 max-w-xs text-sm leading-6 text-zinc-500">The tools are useful. How they connect is the real skill.</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-accent/70">{t.capabilityEyebrow}</p>
+            <p className="mt-3 max-w-xs text-sm leading-6 text-zinc-500">{t.capabilityNote}</p>
           </motion.div>
 
           <div className="grid border-t border-white/[0.08] sm:grid-cols-3 lg:border-l lg:border-t-0">
-            {capabilityGroups.map((group) => (
+            {capabilityGroups.map((group, index) => (
               <motion.div
-                key={group.label}
+                key={index}
                 variants={fadeUpItem}
                 className="border-b border-white/[0.08] py-6 last:border-b-0 sm:border-b-0 sm:border-r sm:px-6"
               >
                 <div className="flex items-center gap-2.5">
                   <group.icon className="size-4 text-accent/80" strokeWidth={1.7} />
-                  <h3 className="text-sm font-medium text-zinc-200">{group.label}</h3>
+                  <h3 className="text-sm font-medium text-zinc-200">{t.capabilityGroups[index]}</h3>
                 </div>
                 <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-2.5">
                   {group.tools.map((tool) => (

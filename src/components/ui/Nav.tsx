@@ -5,11 +5,15 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { navLinks } from "@/data/portfolio";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 import { cn } from "@/lib/utils";
 
 const sectionIds = navLinks.map((link) => link.href.replace("#", ""));
 
 export function Nav() {
+  const { dict } = useLanguage();
+  const t = dict.nav;
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("");
   const [open, setOpen] = useState(false);
@@ -53,7 +57,7 @@ export function Nav() {
 
         <Link
           href="#home"
-          aria-label="Phan Van Thien — home"
+          aria-label={t.home}
           className="group flex h-10 shrink-0 items-center gap-3 px-2"
         >
           <span className="relative grid size-8 place-items-center overflow-hidden rounded-[3px] border border-accent/35 bg-accent/[0.08] font-mono text-[10px] font-semibold tracking-[0.08em] text-accent-soft transition-colors duration-300 group-hover:border-accent/60 group-hover:bg-accent/[0.14]">
@@ -66,7 +70,7 @@ export function Nav() {
               Phan Van Thien
             </span>
             <span className="mt-0.5 block font-mono text-[7px] uppercase tracking-[0.18em] text-zinc-600">
-              Software engineer
+              {t.role}
             </span>
           </span>
         </Link>
@@ -100,26 +104,27 @@ export function Nav() {
                     transition={{ type: "spring", stiffness: 380, damping: 32 }}
                   />
                 ) : null}
-                {link.label}
+                {t.links[index]}
               </Link>
             );
           })}
         </div>
 
         <div className="flex items-center gap-2">
+          <LanguageSwitcher className="hidden sm:flex" />
           <span className="hidden h-5 w-px bg-white/[0.08] lg:block" />
           <Link
             href="#contact"
             className="group hidden h-9 items-center gap-3 rounded-[3px] border border-accent/30 bg-accent/[0.07] pl-3 pr-1 text-[11px] font-medium text-accent-soft transition duration-300 hover:border-accent/55 hover:bg-accent/[0.12] sm:inline-flex"
           >
-            Contact
+            {t.contact}
             <span className="grid size-7 place-items-center rounded-[2px] bg-accent text-[#171006] transition-transform duration-300 group-hover:rotate-3">
               <ArrowUpRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </span>
           </Link>
           <button
             type="button"
-            aria-label="Toggle menu"
+            aria-label={t.toggleMenu}
             aria-expanded={open}
             onClick={() => setOpen((value) => !value)}
             className="grid size-9 place-items-center rounded-[3px] border border-white/[0.08] text-zinc-300 transition hover:border-accent/30 hover:bg-accent/[0.06] hover:text-accent md:hidden"
@@ -139,7 +144,7 @@ export function Nav() {
             className="glass-panel pointer-events-auto absolute top-[72px] w-[calc(100%-1.5rem)] max-w-6xl rounded-[6px] p-2 backdrop-blur-xl md:hidden"
           >
             <div className="mb-1 flex items-center justify-between border-b border-white/[0.08] px-3 py-2 font-mono text-[8px] uppercase tracking-[0.18em] text-zinc-600">
-              <span>Navigation index</span>
+              <span>{t.menuIndex}</span>
               <span className="text-accent/60">PVT / 2026</span>
             </div>
             {navLinks.map((link, index) => {
@@ -160,7 +165,7 @@ export function Nav() {
                 >
                   <span className="flex items-center gap-3">
                     <span className={cn("font-mono text-[8px]", isActive ? "text-accent" : "text-zinc-700")}>0{index + 1}</span>
-                    {link.label}
+                    {t.links[index]}
                   </span>
                   {isActive ? <span className="h-px w-6 bg-accent" /> : null}
                 </Link>
@@ -171,11 +176,18 @@ export function Nav() {
               onClick={() => setOpen(false)}
               className="mt-1.5 flex items-center justify-between rounded-[3px] border border-accent/35 bg-accent/[0.08] px-3 py-2.5 text-sm font-medium text-accent-soft transition hover:bg-accent/[0.13]"
             >
-              Contact
+              {t.contact}
               <span className="grid size-8 place-items-center rounded-[2px] bg-accent text-[#171006]">
                 <ArrowUpRight className="size-4" />
               </span>
             </Link>
+
+            <div className="mt-1.5 flex items-center justify-between rounded-[3px] border border-white/[0.08] px-3 py-2.5">
+              <span className="font-mono text-[8px] uppercase tracking-[0.18em] text-zinc-600">
+                {dict.languageSwitcher.label}
+              </span>
+              <LanguageSwitcher />
+            </div>
           </motion.div>
         ) : null}
       </AnimatePresence>

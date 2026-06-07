@@ -10,7 +10,7 @@ import {
   useSpring,
   useTransform,
 } from "motion/react"
-import { heroCopy } from "@/data/copy"
+import { useLanguage } from "@/i18n/LanguageProvider"
 import { easeOut, fadeUpItem, staggerContainer } from "@/lib/motion"
 
 const HeroCanvas = dynamic(
@@ -23,13 +23,9 @@ const HeroCanvas = dynamic(
   },
 )
 
-const specialties = [
-  "Interface architecture",
-  "WebGL systems",
-  "Performance engineering",
-]
-
 export function Hero() {
+  const { dict } = useLanguage()
+  const t = dict.hero
   const reduce = useReducedMotion()
   const pointerX = useMotionValue(76)
   const pointerY = useMotionValue(38)
@@ -111,11 +107,11 @@ export function Hero() {
                 />
                 <span className="size-1.5 rounded-full bg-accent shadow-[0_0_12px_rgba(227,168,87,0.75)]" />
               </span>
-              Available for selected roles
+              {t.availability}
             </span>
             <span className="inline-flex items-center gap-1.5 text-xs text-zinc-600">
               <MapPin className="size-3.5" />
-              Da Nang, Vietnam
+              {t.location}
             </span>
           </motion.div>
 
@@ -125,7 +121,7 @@ export function Hero() {
             style={reduce ? undefined : { x: titleX, y: titleY }}
           >
             <span className="block font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-600">
-              Software engineer / 2026
+              {t.kicker}
             </span>
             <span className="mt-4 block text-[clamp(3.7rem,9vw,7.4rem)] font-semibold leading-[0.82] tracking-[-0.065em] text-zinc-50">
               Phan Van
@@ -150,23 +146,23 @@ export function Hero() {
             <div className="grid border-b border-white/[0.08] sm:grid-cols-[1.08fr_0.92fr]">
               <div className="py-5 pr-5 sm:border-r sm:border-white/[0.08] sm:py-6 sm:pr-7">
                 <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-accent/65">
-                  Engineering focus
+                  {t.focusEyebrow}
                 </span>
                 <p className="mt-3 max-w-md text-balance text-[clamp(1.35rem,2.4vw,2rem)] font-medium leading-[1.18] tracking-[-0.035em] text-zinc-100">
-                  {heroCopy.statement}
+                  {t.statement}
                 </p>
               </div>
               <div className="py-5 sm:py-6 sm:pl-7">
                 <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-zinc-600">
-                  Production systems
+                  {t.systemsEyebrow}
                 </span>
                 <p className="mt-3 max-w-sm text-sm leading-6 text-zinc-500">
-                  {heroCopy.subhead}
+                  {t.subhead}
                 </p>
                 <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-600">
-                  <span>React / Next.js</span>
-                  <span>WebGL</span>
-                  <span>Typed services</span>
+                  {t.techTags.map((tag) => (
+                    <span key={tag}>{tag}</span>
+                  ))}
                 </div>
               </div>
             </div>
@@ -188,7 +184,7 @@ export function Hero() {
                   01
                 </span>
                 <span className="text-sm font-medium text-zinc-100">
-                  {heroCopy.primaryCta}
+                  {t.primaryCta}
                 </span>
               </span>
               <span className="relative flex size-8 items-center justify-center rounded-[3px] bg-accent text-[#171006] transition-transform duration-300 group-hover:rotate-3 group-hover:scale-105">
@@ -207,7 +203,7 @@ export function Hero() {
                   02
                 </span>
                 <span className="text-sm font-medium text-zinc-300 transition-colors duration-300 group-hover:text-white">
-                  {heroCopy.secondaryCta}
+                  {t.secondaryCta}
                 </span>
               </span>
               <span className="flex size-8 items-center justify-center rounded-[3px] border border-white/[0.1] text-zinc-500 transition duration-300 group-hover:border-accent/35 group-hover:text-accent">
@@ -233,17 +229,17 @@ export function Hero() {
           >
             <span>
               <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-accent/70">
-                Selected work
+                {t.selectedWork}
               </span>
               <span className="mt-1 block text-xs text-zinc-600">
-                Production systems and measurable outcomes
+                {t.selectedWorkNote}
               </span>
             </span>
             <ArrowDownRight className="size-4 text-zinc-600 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5 group-hover:text-accent" />
           </a>
 
           <div className="flex items-center gap-5 overflow-x-auto py-4 sm:pl-6">
-            {specialties.map((item, index) => (
+            {t.specialties.map((item, index) => (
               <div
                 key={item}
                 className="group/specialty flex shrink-0 items-center gap-2.5"
@@ -264,8 +260,8 @@ export function Hero() {
         className="pointer-events-none absolute right-7 top-28 hidden text-right font-mono text-[9px] uppercase tracking-[0.18em] text-zinc-700 lg:block"
         aria-hidden
       >
-        <span className="block text-accent/55">System artifact 01</span>
-        <span className="mt-2 block">Pointer reactive / 30 fps</span>
+        <span className="block text-accent/55">{t.artifactLabel}</span>
+        <span className="mt-2 block">{t.artifactNote}</span>
       </div>
     </section>
   )

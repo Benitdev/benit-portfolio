@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { CheckCircle2 } from "lucide-react";
-import { projectsCopy } from "@/data/copy";
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { easeOut } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { ProjectVisual } from "@/components/ui/ProjectVisual";
@@ -27,6 +27,8 @@ type ProjectCardProps = {
 };
 
 export function ProjectCard({ project, index, featured = false }: ProjectCardProps) {
+  const { dict } = useLanguage();
+  const t = dict.projects;
   const reduce = useReducedMotion();
 
   return (
@@ -55,7 +57,7 @@ export function ProjectCard({ project, index, featured = false }: ProjectCardPro
 
         <div className="flex h-full min-w-0 flex-col">
           <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-600">
-            <span>{String(index + 1).padStart(2, "0")} / Case study</span>
+            <span>{String(index + 1).padStart(2, "0")} / {t.caseStudy}</span>
             <span>{project.year}</span>
           </div>
 
@@ -82,11 +84,11 @@ export function ProjectCard({ project, index, featured = false }: ProjectCardPro
           {featured ? (
             <dl className="mt-7 grid gap-5 border-y border-white/[0.07] py-6 sm:grid-cols-2">
               <div>
-                <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-600">Constraint</dt>
+                <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-600">{t.constraint}</dt>
                 <dd className="mt-2 text-sm leading-6 text-zinc-400">{project.challenge}</dd>
               </div>
               <div>
-                <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-600">My contribution</dt>
+                <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-600">{t.contributionLabel}</dt>
                 <dd className="mt-2 text-sm leading-6 text-zinc-400">{project.contribution}</dd>
               </div>
             </dl>
@@ -100,7 +102,7 @@ export function ProjectCard({ project, index, featured = false }: ProjectCardPro
           >
             <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-300/80" />
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-emerald-300/60">Outcome</p>
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-emerald-300/60">{t.outcome}</p>
               <p className="mt-1 text-sm font-medium text-zinc-200">{project.impact}</p>
             </div>
           </div>
@@ -121,7 +123,7 @@ export function ProjectCard({ project, index, featured = false }: ProjectCardPro
           {featured ? (
             <div className="mt-7 inline-flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.16em] text-accent/75">
               <span className="h-px w-8 bg-accent/50" />
-              {projectsCopy.featuredLabel}
+              {t.featuredLabel}
             </div>
           ) : null}
         </div>

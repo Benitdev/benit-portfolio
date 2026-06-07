@@ -2,17 +2,19 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { toolkitGroups } from "@/data/portfolio";
-import { stackCopy } from "@/data/copy";
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { fadeUpItem, staggerContainer } from "@/lib/motion";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
 export function TechStack() {
+  const { dict } = useLanguage();
+  const t = dict.toolkit;
   const reduce = useReducedMotion();
 
   return (
     <section id="stack" className="section-shell">
       <div className="section-inner">
-        <SectionHeading eyebrow={stackCopy.eyebrow} title={stackCopy.title} copy={stackCopy.subhead} />
+        <SectionHeading eyebrow={t.eyebrow} title={t.title} copy={t.subhead} />
 
         <motion.div
           initial={reduce ? "visible" : "hidden"}
@@ -23,7 +25,7 @@ export function TechStack() {
         >
           {toolkitGroups.map((group, index) => (
             <motion.article
-              key={group.title}
+              key={index}
               variants={fadeUpItem}
               className="group grid gap-5 border-b border-white/[0.07] py-7 transition-colors last:border-b-0 hover:bg-white/[0.015] sm:grid-cols-[56px_0.7fr_1.3fr] sm:items-start sm:px-3"
             >
@@ -32,8 +34,8 @@ export function TechStack() {
                 <group.icon className="mt-0 size-5 text-accent sm:mt-4" strokeWidth={1.6} />
               </div>
               <div>
-                <h3 className="text-lg font-semibold text-zinc-100">{group.title}</h3>
-                <p className="mt-2 max-w-sm text-sm leading-6 text-zinc-500">{group.summary}</p>
+                <h3 className="text-lg font-semibold text-zinc-100">{t.groups[index].title}</h3>
+                <p className="mt-2 max-w-sm text-sm leading-6 text-zinc-500">{t.groups[index].summary}</p>
               </div>
               <ul className="flex flex-wrap gap-x-5 gap-y-3 pt-1">
                 {group.tools.map((tool) => (

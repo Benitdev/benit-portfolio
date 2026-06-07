@@ -9,8 +9,11 @@ import { SkillsSystems } from "@/components/sections/SkillsSystems";
 import { TechStack } from "@/components/sections/TechStack";
 import { Footer } from "@/components/ui/Footer";
 import { Nav } from "@/components/ui/Nav";
+import { getFeaturedPosts } from "@/lib/blog";
 
 export default function Home() {
+  const featuredPosts = getFeaturedPosts(3);
+
   return (
     <main className="relative min-h-screen bg-ink text-zinc-100">
       <div className="pointer-events-none fixed inset-0 z-0 page-mesh" />
@@ -23,7 +26,7 @@ export default function Home() {
         <TechStack />
         <SkillsSystems />
         <Experience />
-        <BlogPreview />
+        <BlogPreview posts={featuredPosts} />
         <Contact />
         <Footer />
       </div>

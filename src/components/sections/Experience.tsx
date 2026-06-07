@@ -2,11 +2,12 @@
 
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
-import { timeline } from "@/data/portfolio";
-import { experienceCopy } from "@/data/copy";
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
 export function Experience() {
+  const { dict } = useLanguage();
+  const t = dict.experience;
   const timelineRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({
@@ -20,7 +21,7 @@ export function Experience() {
   return (
     <section id="experience" className="section-shell">
       <div className="section-inner">
-        <SectionHeading title={experienceCopy.title} copy={experienceCopy.subhead} />
+        <SectionHeading title={t.title} copy={t.subhead} />
 
         <div ref={timelineRef} className="relative border-t border-white/[0.08]">
           <div
@@ -43,7 +44,7 @@ export function Experience() {
           )}
 
           <div className="relative">
-            {timeline.map((item, index) => (
+            {t.items.map((item, index) => (
               <motion.article
                 key={item.role}
                 initial={reduce ? false : { opacity: 0, y: 24 }}

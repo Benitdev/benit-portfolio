@@ -1,20 +1,12 @@
 import type { Metadata, Viewport } from "next"
-import { Geist, Geist_Mono } from "next/font/google"
+// Use Vercel's self-hosted Geist (full glyph coverage, incl. Vietnamese) instead
+// of next/font/google, whose Geist entry omits the `vietnamese` subset.
+import { GeistSans } from "geist/font/sans"
+import { GeistMono } from "geist/font/mono"
 import { BackToTop } from "@/components/ui/BackToTop"
 import { SmoothScroll } from "@/components/ui/SmoothScroll"
+import { LanguageProvider } from "@/i18n/LanguageProvider"
 import "./globals.css"
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-  display: "swap",
-})
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  display: "swap",
-})
 
 export const metadata: Metadata = {
   title: "Phan Van Thien | Frontend & Full-stack Software Engineer",
@@ -52,11 +44,13 @@ export default function RootLayout({
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${geistSans.className} antialiased`}
+        className={`${GeistSans.variable} ${GeistMono.variable} antialiased`}
       >
-        <SmoothScroll />
-        <BackToTop />
-        {children}
+        <LanguageProvider>
+          <SmoothScroll />
+          <BackToTop />
+          {children}
+        </LanguageProvider>
       </body>
     </html>
   )

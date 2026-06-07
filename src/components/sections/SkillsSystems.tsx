@@ -2,10 +2,12 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { principles } from "@/data/portfolio";
-import { approachCopy } from "@/data/copy";
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { fadeUpItem, staggerContainer } from "@/lib/motion";
 
 export function SkillsSystems() {
+  const { dict } = useLanguage();
+  const t = dict.approach;
   const reduce = useReducedMotion();
 
   return (
@@ -20,9 +22,9 @@ export function SkillsSystems() {
             className="lg:sticky lg:top-28 lg:self-start"
           >
             <h2 className="text-balance text-3xl font-semibold leading-[1.06] tracking-[-0.03em] text-zinc-50 sm:text-[2.75rem]">
-              {approachCopy.title}
+              {t.title}
             </h2>
-            <p className="mt-5 max-w-sm text-pretty text-[15px] leading-7 text-zinc-400">{approachCopy.subhead}</p>
+            <p className="mt-5 max-w-sm text-pretty text-[15px] leading-7 text-zinc-400">{t.subhead}</p>
           </motion.div>
 
           <motion.div
@@ -34,7 +36,7 @@ export function SkillsSystems() {
           >
             {principles.map((item, index) => (
               <motion.article
-                key={item.title}
+                key={index}
                 variants={fadeUpItem}
                 className="group border-b border-white/[0.08] py-8 transition-colors hover:bg-white/[0.012] sm:px-3"
               >
@@ -43,9 +45,9 @@ export function SkillsSystems() {
                     <item.icon className="size-5" strokeWidth={1.75} />
                   </span>
                   <div>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-600">Principle 0{index + 1}</p>
-                    <h3 className="mt-2 text-lg font-semibold text-zinc-100">{item.title}</h3>
-                    <p className="mt-3 max-w-xl text-[15px] leading-7 text-zinc-400">{item.text}</p>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-600">{t.principleLabel} 0{index + 1}</p>
+                    <h3 className="mt-2 text-lg font-semibold text-zinc-100">{t.principles[index].title}</h3>
+                    <p className="mt-3 max-w-xl text-[15px] leading-7 text-zinc-400">{t.principles[index].text}</p>
                   </div>
                 </div>
               </motion.article>

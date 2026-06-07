@@ -3,17 +3,19 @@
 import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
 import { profileSignals } from "@/data/portfolio";
-import { aboutCopy } from "@/data/copy";
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { fadeUpItem, springSoft, staggerContainer } from "@/lib/motion";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
 export function About() {
+  const { dict } = useLanguage();
+  const t = dict.about;
   const reduce = useReducedMotion();
 
   return (
     <section id="about" className="section-shell">
       <div className="section-inner">
-        <SectionHeading title={aboutCopy.title} copy={aboutCopy.subhead} />
+        <SectionHeading title={t.title} copy={t.subhead} />
 
         <motion.div
           initial={reduce ? "visible" : "hidden"}
@@ -47,20 +49,20 @@ export function About() {
               </motion.div>
               <div>
                 <h3 className="text-2xl font-semibold tracking-[-0.02em] text-zinc-50">Phan Van Thien</h3>
-                <p className="mt-1 text-sm text-accent/90">Frontend &amp; Full-stack Software Engineer</p>
-                <p className="mt-5 max-w-prose text-[15px] leading-7 text-zinc-400">{aboutCopy.bio}</p>
+                <p className="mt-1 text-sm text-accent/90">{t.roleLine}</p>
+                <p className="mt-5 max-w-prose text-[15px] leading-7 text-zinc-400">{t.bio}</p>
               </div>
             </div>
 
             <div className="mt-8 grid grid-cols-2 gap-3">
-              {profileSignals.map((signal) => (
+              {profileSignals.map((signal, index) => (
                 <motion.div
-                  key={signal.label}
+                  key={signal.value}
                   whileHover={reduce ? undefined : { y: -2, borderColor: "rgba(255,255,255,0.14)" }}
                   transition={springSoft}
                   className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4"
                 >
-                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">{signal.label}</p>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">{t.signalLabels[index]}</p>
                   <p className="mt-2 text-sm font-medium text-zinc-200">{signal.value}</p>
                 </motion.div>
               ))}
@@ -73,9 +75,9 @@ export function About() {
           >
             <div className="absolute inset-0 grid-bg opacity-30" aria-hidden />
             <div className="relative">
-              <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-accent/80">{aboutCopy.focusLabel}</p>
+              <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-accent/80">{t.focusLabel}</p>
               <ul className="mt-6 space-y-5">
-                {aboutCopy.focusAreas.map((item, index) => (
+                {t.focusAreas.map((item, index) => (
                   <motion.li
                     key={item}
                     initial={reduce ? false : { opacity: 0, x: -12 }}

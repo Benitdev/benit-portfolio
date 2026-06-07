@@ -1,17 +1,20 @@
 "use client";
 
 import { projects } from "@/data/portfolio";
-import { projectsCopy } from "@/data/copy";
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { ProjectCard } from "@/components/ui/ProjectCard";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
 export function Projects() {
-  const [featured, ...rest] = projects;
+  const { dict } = useLanguage();
+  const t = dict.projects;
+  const items = projects.map((meta, index) => ({ ...t.items[index], ...meta }));
+  const [featured, ...rest] = items;
 
   return (
     <section id="projects" className="section-shell border-y border-white/[0.05] bg-ink-soft/55">
       <div className="section-inner max-w-7xl">
-        <SectionHeading title={projectsCopy.title} copy={projectsCopy.subhead} />
+        <SectionHeading title={t.title} copy={t.subhead} />
 
         <div className="grid gap-5">
           <ProjectCard project={featured} index={0} featured />

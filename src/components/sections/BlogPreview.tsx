@@ -1,11 +1,14 @@
+"use client"
+
 import { BlogCard } from "@/components/blog/BlogCard"
 import { NeonButton } from "@/components/ui/NeonButton"
 import { SectionHeading } from "@/components/ui/SectionHeading"
-import { blogCopy } from "@/data/copy"
-import { getFeaturedPosts } from "@/lib/blog"
+import { useLanguage } from "@/i18n/LanguageProvider"
+import type { BlogPostMeta } from "@/lib/blog"
 
-export function BlogPreview() {
-  const posts = getFeaturedPosts(3)
+export function BlogPreview({ posts }: { posts: BlogPostMeta[] }) {
+  const { dict } = useLanguage()
+  const t = dict.blogPreview
 
   return (
     <section id="blog-preview" className="section-shell">
@@ -13,12 +16,12 @@ export function BlogPreview() {
         <div className="mb-6 flex flex-wrap items-end justify-between gap-6">
           <SectionHeading
             className="mb-0"
-            title={blogCopy.title}
-            copy={blogCopy.subhead}
+            title={t.title}
+            copy={t.subhead}
           />
           <div className="hidden sm:block">
             <NeonButton href="/blog" variant="secondary">
-              {blogCopy.cta}
+              {t.cta}
             </NeonButton>
           </div>
         </div>
@@ -31,7 +34,7 @@ export function BlogPreview() {
 
         <div className="mt-8 flex justify-center sm:hidden">
           <NeonButton href="/blog" variant="secondary">
-            {blogCopy.cta}
+            {t.cta}
           </NeonButton>
         </div>
       </div>
