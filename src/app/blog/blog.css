@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/preset.css";
+
+/* Tailwind v4 must scan Fumadocs UI's compiled classes (required under pnpm). */
+@source "../../../node_modules/fumadocs-ui/dist/**/*.js";

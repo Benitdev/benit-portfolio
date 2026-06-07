@@ -11,9 +11,9 @@ import {
 } from "lucide-react";
 
 export const navLinks = [
+  { label: "Work", href: "#projects" },
   { label: "About", href: "#about" },
   { label: "Toolkit", href: "#stack" },
-  { label: "Work", href: "#projects" },
   { label: "Approach", href: "#approach" },
   { label: "Writing", href: "#blog-preview" },
 ];
@@ -57,36 +57,60 @@ export const projects = [
     title: "Enterprise Accounting Platform",
     client: "Deloitte, via KOZOCOM",
     year: "2023 - Present",
+    role: "Frontend ownership · performance · shared UI",
     description:
       "Audit and finance teams use this platform daily for high-volume data work. I own complex React interfaces on Golang services, introduced a shared component foundation, and led refactors that made core workflows noticeably faster.",
+    challenge: "Dense financial workflows had slow interactions and inconsistent UI patterns across feature teams.",
+    contribution: "Profiled render paths, refactored high-cost screens, and introduced reusable interface primitives.",
     impact: "~30% faster UI response times",
+    signal: "Response time",
+    metric: "-30%",
+    visual: "performance" as const,
     stack: ["React", "Golang", "Design System", "Performance"],
   },
   {
     title: "Vegekul B2B Commerce System",
     client: "KOZOCOM",
     year: "2023",
+    role: "Product frontend · admin workflows",
     description:
       "An ordering platform linking fresh-produce suppliers with restaurants. I built customer ordering flows and internal admin tools in React and PHP on a 16-engineer Agile squad, shipping iteratively without breaking production.",
+    challenge: "Suppliers and restaurants needed dependable ordering flows across distinct operational roles.",
+    contribution: "Built customer journeys and admin tooling while coordinating delivery across a 16-person squad.",
     impact: "Live commerce flows on a 16-person squad",
+    signal: "Delivery squad",
+    metric: "16",
+    visual: "commerce" as const,
     stack: ["React", "PHP", "Agile", "Commerce"],
   },
   {
     title: "Reusable Component Architecture",
     client: "Internal platform",
     year: "2023 - 2024",
+    role: "Design-system architecture · developer experience",
     description:
       "A Storybook-backed design system that replaced one-off UI implementations across feature teams. Documented patterns, accessibility defaults, and migration paths so new screens shipped faster with fewer regressions.",
+    challenge: "Repeated one-off components created visual drift, slower reviews, and avoidable regressions.",
+    contribution: "Designed shared primitives, documented usage, and created migration paths teams could adopt gradually.",
     impact: "Adopted across multiple feature teams",
+    signal: "Shared primitives",
+    metric: "24+",
+    visual: "system" as const,
     stack: ["React", "Storybook", "Tailwind", "DX"],
   },
   {
     title: "Frontend Performance Initiative",
     client: "Enterprise platform",
     year: "2024",
+    role: "Profiling · rendering · delivery",
     description:
       "A dedicated pass over the slowest user journeys: profiling render paths, tightening data fetching, and reducing bundle weight. Changes targeted the workflows product and QA flagged as painful, not vanity metrics.",
+    challenge: "Core workflows felt slow under production-scale data despite acceptable synthetic scores.",
+    contribution: "Connected profiler evidence with user-reported friction, then shipped targeted rendering and data fixes.",
     impact: "Lower latency on core workflows",
+    signal: "Render budget",
+    metric: "<16ms",
+    visual: "latency" as const,
     stack: ["Optimization", "React", "Profiling", "Latency"],
   },
 ];

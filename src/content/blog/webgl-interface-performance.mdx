@@ -1,31 +1,50 @@
 ---
 title: "Keeping WebGL Interfaces Fast"
 slug: "webgl-interface-performance"
-description: "Rules I use to keep Three.js interfaces responsive, from frame budgets and asset loading to interaction design."
+description: "Rules I use to keep Three.js interfaces responsive — from frame budgets and asset loading to interaction design."
 publishedAt: "2026-03-29"
-readingTime: "6 min read"
+readingTime: "8 min read"
 tags:
   - Three.js
   - Animation
   - Performance
 coverImage: "/blog/webgl-interface-performance.png"
+author: "Phan Van Thien"
 featured: true
 ---
 
-## Motion Needs A Budget
+A WebGL interface is the only part of a web app that can make a fast phone feel broken. The difference between "premium" and "please make it stop" is almost never the art — it is the frame budget. These are the rules I apply on every Three.js project to keep an immersive scene from quietly taxing the rest of the page.
 
-Immersive interfaces are only premium when they stay responsive. A glowing 3D scene that steals input latency from the page is decoration with a tax.
+## Motion Needs a Budget
 
-Start with a simple budget:
+An immersive interface is only premium when it stays responsive. A glowing 3D scene that steals input latency from the page is decoration with a tax. Before adding anything, fix the budget: **16.6 ms per frame** for 60 fps, and treat the scene as one tenant competing with layout, scripting, and the user's scroll.
 
-- Keep canvas device pixel ratio capped.
-- Reduce particle count on small screens.
-- Avoid post-processing until the primary content is stable.
-- Pause nonessential animation outside the viewport.
+A starting checklist that pays for itself:
+
+- Cap the canvas device pixel ratio (`min(devicePixelRatio, 2)`); retina at full DPR quadruples fragment work.
+- Scale particle and instance counts down on small screens.
+- Defer post-processing until the primary content is stable.
+- Pause nonessential animation when the canvas is offscreen.
+
+## Measure Before You Optimize
+
+Intuition about GPU cost is usually wrong. Decide early whether a scene is **CPU-bound** (too many draw calls, heavy per-frame JS) or **GPU-bound** (overdraw, expensive shaders, too many pixels), because the fixes are opposite.
+
+```ts
+const renderer = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+
+// In your loop, watch the numbers that actually move the budget.
+function logFrameCost() {
+  const { calls, triangles } = renderer.info.render;
+  console.debug("draw calls", calls, "triangles", triangles);
+}
+```
+
+Draw calls are the metric to watch first. A scene at 60 fps with 40 draw calls has enormous headroom; the same scene at 2,000 calls is one feature away from jank, regardless of triangle count.
 
 ## Geometry Should Be Stable
 
-Generate expensive geometry once and reuse it. In React Three Fiber that usually means memoized buffers, deterministic seeds, and low-frequency animation updates.
+Generate expensive geometry once and reuse it. In React Three Fiber that means memoized buffers, deterministic seeds, and animation that updates uniforms rather than rebuilding attributes.
 
 ```tsx
 const positions = useMemo(() => {
@@ -39,14 +58,48 @@ const positions = useMemo(() => {
 }, [count]);
 ```
 
-## Use 3D For Meaning
+The cardinal sin is allocating inside the render loop. A `new Vector3()` per frame per object is invisible at ten objects and a garbage-collection stutter at ten thousand.
 
-The scene should communicate something about the product: topology, activity, depth, systems, or state. If it only adds color, CSS can probably do the job cheaper.
+### Batch With Instancing
 
-## Input Remains Sacred
+When you draw the same mesh many times, `InstancedMesh` collapses thousands of draw calls into one. Animate per-instance data through a matrix or instanced attribute and the GPU does the repetition for free.
 
-Pointer parallax, scroll reveals, and WebGL updates should be subtle. If the interface feels like it is fighting the user, reduce amplitude before adding more easing.
+## Move Work to the GPU
 
-## Final Thought
+If a value can be computed in a shader, it usually should be. Per-vertex motion, color ramps, and noise belong on the GPU, where they run in parallel, instead of in a JavaScript loop that blocks the main thread.
 
-The best WebGL UI does not advertise how expensive it is. It feels inevitable, responsive, and integrated with the rest of the system.
+```glsl
+// vertex shader: animate position without touching the CPU each frame
+uniform float uTime;
+void main() {
+  vec3 p = position;
+  p.y += sin(p.x * 2.0 + uTime) * 0.4;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+}
+```
+
+The main thread stays free for input and layout, which is the whole point: a smooth scene that blocks scrolling is not smooth.
+
+## Load Assets Without Blocking
+
+Big textures and models are the other common stall. Treat asset loading as a first-class part of the experience:
+
+- Compress textures (KTX2 / Basis) and meshes (Draco / meshopt) so the GPU upload is small.
+- Stream in detail — show a light placeholder, then upgrade once assets arrive.
+- Dispose of geometries, materials, and textures you no longer need; WebGL does not garbage-collect GPU memory for you.
+
+## Respect the User and the Device
+
+Performance is also a matter of consent and context.
+
+- Honor `prefers-reduced-motion` and offer a genuinely calmer mode, not a token one.
+- Throttle the frame rate or pause rendering when the tab is hidden.
+- Detect weak hardware and ship fewer particles, no post-processing, and a lower DPR.
+
+### Input Remains Sacred
+
+Pointer parallax, scroll reveals, and WebGL updates should be subtle. If the interface feels like it is fighting the user, reduce the amplitude before adding more easing. Effects should be **interruptible** — the moment someone scrolls or taps, their intent wins.
+
+## Use 3D for Meaning
+
+Finally, the scene should say something about the product: topology, activity, depth, state. If it only adds color, CSS can probably do the job for a fraction of the cost and none of the risk. The best WebGL UI never advertises how expensive it is — it feels inevitable, responsive, and woven into the rest of the interface.

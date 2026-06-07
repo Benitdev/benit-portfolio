@@ -6,23 +6,24 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "postinstall": "fumadocs-mdx"
   },
   "dependencies": {
     "@react-three/drei": "latest",
     "@react-three/fiber": "latest",
-    "gray-matter": "^4.0.3",
+    "@types/mdx": "^2.0.14",
+    "fumadocs-core": "^16.9.3",
+    "fumadocs-mdx": "^15.0.11",
+    "fumadocs-ui": "^16.9.3",
     "lenis": "latest",
     "lucide-react": "latest",
     "motion": "latest",
     "next": "latest",
-    "next-mdx-remote": "^6.0.0",
     "react": "latest",
     "react-dom": "latest",
-    "reading-time": "^1.5.0",
-    "rehype-pretty-code": "^0.14.3",
-    "shiki": "^4.0.2",
-    "three": "0.182.0"
+    "three": "0.182.0",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "latest",

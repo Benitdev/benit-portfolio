@@ -3,13 +3,13 @@ export const heroCopy = {
   headline: "Web products that load fast and hold up in production.",
   highlight: "load fast",
   subhead:
-    "Senior engineer in Da Nang. I build React, Next.js, and WebGL for teams that need fast interfaces without rework.",
+    "Frontend-focused software engineer in Da Nang. I build React, Next.js, and WebGL for teams that need fast interfaces without rework.",
   primaryCta: "View work",
   secondaryCta: "Get in touch",
 };
 
 export const aboutCopy = {
-  title: "Engineering with a performance edge",
+  title: "Production engineering with a performance edge",
   subhead:
     "I design and ship web applications, shared UI foundations, and full-stack features where responsiveness, maintainability, and measurable outcomes matter.",
   bio:
@@ -34,7 +34,7 @@ export const projectsCopy = {
   title: "Work shipped to real users",
   subhead:
     "Enterprise finance, B2B commerce, shared UI architecture, and targeted performance programs, each scoped, built, and maintained in production.",
-  featuredLabel: "Primary case study",
+  featuredLabel: "Featured engagement",
 };
 
 export const approachCopy = {

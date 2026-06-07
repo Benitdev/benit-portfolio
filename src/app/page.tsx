@@ -19,11 +19,11 @@ export default function Home() {
         <Hero />
         <TechMarquee />
         <About />
-        <TechStack />
         <Projects />
+        <TechStack />
         <SkillsSystems />
-        <BlogPreview />
         <Experience />
+        <BlogPreview />
         <Contact />
         <Footer />
       </div>

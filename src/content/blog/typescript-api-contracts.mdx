@@ -3,22 +3,27 @@ title: "TypeScript API Contracts That Survive Scale"
 slug: "typescript-api-contracts"
 description: "How typed boundaries, runtime validation, and shared schemas keep frontend and backend teams aligned as APIs grow."
 publishedAt: "2026-02-14"
-readingTime: "8 min read"
+readingTime: "9 min read"
 tags:
   - TypeScript
   - Backend
   - Architecture
 coverImage: "/blog/typescript-api-contracts.png"
+author: "Phan Van Thien"
 featured: true
 ---
 
-## Types Are A Communication Layer
+A TypeScript type is a promise the compiler cannot keep across a network. The moment data crosses an API boundary, your carefully written interfaces are aspirations, not guarantees. Contracts that survive scale acknowledge this and build around it — pairing static types with runtime validation, single sources of truth, and explicit versioning. Here is the approach I keep coming back to.
 
-TypeScript contracts are most valuable when they describe behavior at a boundary. Internal types can move quickly, but API contracts need compatibility, validation, and clear ownership.
+## Contracts Are a Communication Layer
+
+Internal types can change as fast as a single team can move. API contracts cannot, because the consumer is someone else — another team, another release cadence, sometimes another company. A contract is the negotiated interface between them, and it needs three properties the internal types do not: **compatibility**, **validation**, and **clear ownership**.
+
+Treat the contract as a first-class artifact, not a byproduct of whatever the handler happens to return this week.
 
 ## Static Types Are Not Runtime Truth
 
-Network payloads are untrusted. A strong contract pairs static types with runtime parsing before the data touches product logic.
+Network payloads are untrusted input. They can be stale, malformed, or sent by a client running last month's build. A strong boundary parses before it trusts, converting `unknown` into a typed value or a typed failure.
 
 ```ts
 type Result<T> =
@@ -27,7 +32,7 @@ type Result<T> =
 
 export function parseUser(input: unknown): Result<{ id: string; email: string }> {
   if (!input || typeof input !== "object") {
-    return { ok: false, issue: "Expected object payload" };
+    return { ok: false, issue: "Expected an object payload" };
   }
 
   const record = input as Record<string, unknown>;
@@ -40,14 +45,79 @@ export function parseUser(input: unknown): Result<{ id: string; email: string }>
 }
 ```
 
-## Version The Meaning
+Hand-written parsers do not scale, which is why a schema library belongs at the boundary.
 
-Breaking changes are sometimes unavoidable. The mistake is making clients discover those changes through production errors. Version the meaning of fields, not just route names.
+### One Schema, Two Outputs
 
-## Contracts Need Owners
+A schema-first tool like Zod gives you the runtime validator and the static type from the same definition, so they can never drift apart.
 
-Every shared contract should have a clear owner and a migration path. Without that, type packages become a museum of old decisions.
+```ts
+import { z } from "zod";
 
-## Final Thought
+export const User = z.object({
+  id: z.string().uuid(),
+  email: z.string().email(),
+  createdAt: z.string().datetime(),
+});
 
-Strong API contracts make teams faster because they reduce negotiation at every boundary. The goal is not maximal strictness. The goal is dependable change.
+export type User = z.infer<typeof User>;
+
+export function parseUser(input: unknown): User {
+  return User.parse(input); // throws on a contract violation
+}
+```
+
+The type is *derived from* the validator. Update the schema and the type follows; the compiler will not let them disagree.
+
+## A Single Source of Truth
+
+The most expensive bugs at scale come from two definitions of the same thing — a backend model and a frontend interface that agree today and silently diverge in three sprints.
+
+Pick one source and generate the rest:
+
+- **Schema-first** — define schemas in a shared package; import them on both sides.
+- **Spec-first** — own an OpenAPI or gRPC document; generate clients and servers.
+- **Code-first** — derive the spec from annotated server code; generate the client.
+
+The right choice depends on your org, but the principle is fixed: the contract is authored once and everything else is downstream.
+
+## Make Illegal States Unrepresentable
+
+A good contract does not just describe valid data — it makes invalid data impossible to construct. Discriminated unions are the workhorse here.
+
+```ts
+type PaymentState =
+  | { status: "pending" }
+  | { status: "settled"; settledAt: string; amount: number }
+  | { status: "failed"; reason: string };
+```
+
+A consumer cannot read `settledAt` without first narrowing to `"settled"`. The shape of the data enforces the rules of the domain, so the rules cannot be forgotten at a call site.
+
+## Evolve Without Breaking Consumers
+
+APIs at scale are never finished; they evolve under live traffic. The discipline is to make **additive** changes the default and **breaking** changes loud.
+
+### Additive Changes Are Safe
+
+Adding an optional field, a new endpoint, or a new enum case the client can ignore is backward compatible. Make these freely.
+
+### Breaking Changes Need a Migration Path
+
+Removing a field, renaming it, or tightening validation breaks existing clients. When unavoidable:
+
+- Version the contract (`/v2`, a media type, or a schema version field).
+- Support old and new in parallel through a deprecation window.
+- Emit telemetry on the deprecated path so you know when it is safe to remove.
+
+> Version the meaning, not just the URL. A field that quietly changes units or nullability is a breaking change even if its name and route never moved.
+
+## Test the Contract, Not Just the Code
+
+Unit tests check your implementation; contract tests check the *agreement*. Consumer-driven contract testing — where consumers publish the shape they depend on and the provider verifies it in CI — catches drift before it reaches production, without the flakiness of full end-to-end suites.
+
+A cheap, high-value habit: snapshot your generated schema in CI and fail the build on an unreviewed change. A diff in the contract should require a human decision.
+
+## Own the Boundary
+
+The teams that scale APIs gracefully share one trait: someone clearly owns each contract, and that owner treats compatibility as a feature. Pair static types with runtime validation, generate from a single source, model states so invalid data cannot exist, and make breaking changes deliberate and observable. Do that and the contract stops being a source of incidents and becomes the thing that lets independent teams move quickly without colliding.

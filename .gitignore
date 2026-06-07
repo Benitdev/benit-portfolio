@@ -1,5 +1,10 @@
 .next
 node_modules
+
+# fumadocs generated content
+.source
+
+*.tsbuildinfo
 out
 .vercel
 dist

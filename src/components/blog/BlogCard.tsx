@@ -1,9 +1,9 @@
 "use client";
 
+import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, Clock } from "lucide-react";
-import { motion } from "motion/react";
 import type { BlogPostMeta } from "@/lib/blog";
 import { formatPostDate } from "@/lib/date";
 import { GlassCard } from "@/components/ui/GlassCard";
@@ -15,12 +15,14 @@ type BlogCardProps = {
 };
 
 export function BlogCard({ post, index = 0, featured = false }: BlogCardProps) {
+  const reduce = useReducedMotion();
+
   return (
     <motion.article
-      initial={{ opacity: 0, y: 24 }}
+      initial={reduce ? false : { opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-70px" }}
-      transition={{ duration: 0.58, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.65, delay: index * 0.07, ease: [0.16, 1, 0.3, 1] }}
       className="h-full"
     >
       <Link href={`/blog/${post.slug}`} className="block h-full">
@@ -55,7 +57,7 @@ export function BlogCard({ post, index = 0, featured = false }: BlogCardProps) {
             <h3 className={`mt-3 text-balance font-semibold text-zinc-50 transition group-hover:text-white ${featured ? "text-2xl" : "text-lg"}`}>
               {post.title}
             </h3>
-            <p className="mt-2 flex-1 text-[13px] leading-6 text-zinc-400">{post.description}</p>
+            <p className="mt-2 flex-1 text-sm leading-6 text-zinc-400">{post.description}</p>
 
             <span className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-medium text-accent">
               Read article

@@ -1,7 +1,3 @@
-"use client";
-
-import { useReducedMotion } from "motion/react";
-
 const tools = [
   "React",
   "Next.js",
@@ -16,20 +12,13 @@ const tools = [
 ];
 
 export function TechMarquee() {
-  const reduce = useReducedMotion();
-  const items = [...tools, ...tools];
-
   return (
-    <section aria-hidden className="relative overflow-hidden border-b border-white/[0.06] py-5">
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-ink to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-ink to-transparent" />
-
-      <div className={reduce ? "flex flex-wrap justify-center gap-3 px-5" : "marquee-track flex w-max gap-3"}>
-        {items.map((tool, index) => (
-          <span
-            key={`${tool}-${index}`}
-            className="rounded-full border border-white/[0.08] bg-white/[0.02] px-4 py-1.5 font-mono text-[12px] text-zinc-400"
-          >
+    <section aria-label="Core technologies" className="relative border-b border-white/[0.06] py-5">
+      <div className="section-inner flex items-center gap-5 overflow-x-auto px-5 sm:px-8 lg:px-0">
+        <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.18em] text-accent/70">Core stack</span>
+        <div className="h-4 w-px shrink-0 bg-white/[0.1]" />
+        {tools.map((tool) => (
+          <span key={tool} className="shrink-0 text-sm text-zinc-500">
             {tool}
           </span>
         ))}

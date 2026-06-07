@@ -9,13 +9,13 @@ export function Projects() {
   const [featured, ...rest] = projects;
 
   return (
-    <section id="projects" className="section-shell">
-      <div className="section-inner">
+    <section id="projects" className="section-shell border-y border-white/[0.05] bg-ink-soft/55">
+      <div className="section-inner max-w-7xl">
         <SectionHeading title={projectsCopy.title} copy={projectsCopy.subhead} />
 
-        <div className="grid gap-4">
+        <div className="grid gap-5">
           <ProjectCard project={featured} index={0} featured />
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 lg:grid-cols-3">
             {rest.map((project, index) => (
               <ProjectCard key={project.title} project={project} index={index + 1} />
             ))}

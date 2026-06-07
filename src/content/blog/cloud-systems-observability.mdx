@@ -1,34 +1,48 @@
 ---
-title: "Observability For Cloud Product Systems"
+title: "Observability for Cloud Product Systems"
 slug: "cloud-systems-observability"
-description: "Connecting logs, metrics, and traces to product questions so on-call work leads to fixes users notice."
+description: "Connecting logs, metrics, and traces to product questions so on-call work leads to fixes users actually notice."
 publishedAt: "2026-01-24"
-readingTime: "5 min read"
+readingTime: "7 min read"
 tags:
   - Cloud
   - Backend
   - Systems
 coverImage: "/blog/cloud-systems-observability.png"
+author: "Phan Van Thien"
 featured: false
 ---
 
-## Dashboards Should Explain User Pain
+Most teams do not have an observability problem. They have a *translation* problem. They collect enormous volumes of telemetry and still cannot answer the only question that matters during an incident: which users are hurting, and why. This piece is about closing that gap — wiring logs, metrics, and traces directly to product outcomes so that on-call work ends in fixes people feel.
 
-The first observability mistake is building dashboards around infrastructure objects instead of user outcomes. CPU graphs matter, but they rarely explain why checkout slowed down or why onboarding dropped.
+## Observability Is a Product Concern
 
-## Start With Critical Journeys
+The first mistake is treating observability as infrastructure plumbing owned by a platform team and ignored by everyone else. CPU graphs and pod restarts matter, but they rarely explain why checkout slowed down or why onboarding completion dropped three points overnight.
 
-Map the product journey and attach signals to each step:
+Observability earns its cost when it answers product questions:
 
-- request latency
-- dependency latency
-- error rate
-- queue depth
-- conversion or completion state
+- Are users completing the journeys we care about?
+- When they fail, where in the system did the failure originate?
+- How long until we can tell the difference between a blip and an outage?
+
+If your dashboards cannot answer those, you have monitoring, not observability.
+
+## Start From Critical Journeys, Not Services
+
+Begin with the handful of journeys that define the product — sign-up, checkout, publish, sync — and attach signals to each step rather than to each microservice.
+
+For every step, capture four things:
+
+- **Latency** at the boundary the user experiences.
+- **Dependency latency** for the calls that step makes.
+- **Error rate**, separated into user-caused and system-caused.
+- **Saturation** — queue depth, connection-pool usage, or concurrency.
+
+This is the USE and RED methods applied with intent: you are not instrumenting everything, you are instrumenting the path to an outcome.
 
 ## Logs Need Shape
 
-Structured logs should be written for investigation. A useful log line names the operation, the actor, the resource, the result, and the latency.
+Structured logs are written for investigation, not for reading. A useful line names the operation, the actor, the resource, the result, and the duration — as fields, never as a prose sentence you later parse with a regex at 3 a.m.
 
 ```ts
 logger.info("invoice.created", {
@@ -36,13 +50,59 @@ logger.info("invoice.created", {
   invoiceId,
   durationMs,
   paymentProvider,
+  result: "ok",
 });
 ```
 
-## Alerts Should Be Rare
+### Make Every Log Joinable
 
-Every alert should imply action. If nobody knows what to do when it fires, it is not an alert. It is dashboard decoration with a ringtone.
+The single highest-leverage habit is propagating a correlation ID — a trace ID — through every log line in a request. Once logs, metrics, and traces share that key, a spike on a dashboard becomes one click away from the exact log lines that produced it.
 
-## Final Thought
+> A metric tells you *that* something is wrong. A trace tells you *where*. A log tells you *why*. They have to share an identifier, or you are investigating three unrelated systems.
 
-Observability is a product feature for the engineering team. It should reduce time to understanding, not just collect signals.
+## Metrics for Trends, Traces for Causes
+
+Metrics are cheap, aggregate, and perfect for alerting and trend detection. Traces are expensive, detailed, and perfect for explaining a single slow request. Use each for what it is good at.
+
+A practical division of labor:
+
+- Alert on **metrics** — error-budget burn, p95 latency, saturation.
+- Diagnose with **traces** — which span dominated the slow request.
+- Confirm with **logs** — the exact parameters and error message.
+
+Tail-based sampling keeps traces affordable: keep the traces that are slow or errored, discard the boring ones, and you get the signal without the bill.
+
+## Alert on Symptoms, Not Causes
+
+Page humans for things users feel: elevated errors on a critical journey, latency past the SLO, a stalled queue. Do not page for high CPU on its own — it is a cause that may or may not have a symptom.
+
+Tie alerts to **service level objectives** and an error budget. An SLO turns "is this bad?" into a number: if a journey should succeed 99.9% of the time over 30 days, the budget is your room to spend before paging is justified.
+
+```ts
+const target = 0.999;
+const windowRequests = 1_000_000;
+const allowedFailures = windowRequests * (1 - target); // 1,000
+const burned = observedFailures / allowedFailures;
+
+if (burned > 0.5) {
+  notifyOnCall("checkout SLO: 50% of error budget consumed");
+}
+```
+
+## Design for the Person Who Gets Paged
+
+The responder at 3 a.m. is rarely the person who wrote the code. Optimize for them.
+
+- Every alert links to a runbook with the first three things to check.
+- Dashboards open on the affected journey, not a wall of unrelated graphs.
+- Each panel answers one question; if you cannot name the question, delete the panel.
+
+A dashboard that needs tribal knowledge to read is a dashboard that fails during the exact incident it exists for.
+
+## Close the Loop After Every Incident
+
+Observability is not a one-time setup; it improves through incidents. After each one, ask a single question: *what signal would have caught this an hour earlier?* Then add exactly that signal. Over a year this compounds into a system that warns you before users do.
+
+## The Throughline
+
+Good observability is empathy expressed in telemetry. Instrument the journeys users care about, make every signal joinable, alert on symptoms, and treat each incident as feedback on your instrumentation. Do that, and on-call stops being archaeology and starts being engineering.

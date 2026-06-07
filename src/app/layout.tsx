@@ -17,12 +17,12 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "Phan Van Thien | Senior Frontend & Full-stack Engineer",
+  title: "Phan Van Thien | Frontend & Full-stack Software Engineer",
   description:
     "Da Nang-based engineer building fast React and Next.js interfaces, real-time WebGL, and full-stack features with React, TypeScript, Three.js, and Golang. Design systems, performance work, and enterprise delivery.",
   keywords: [
     "Phan Van Thien",
-    "Senior Frontend Engineer",
+    "Frontend Engineer",
     "Full-stack Developer",
     "React",
     "Next.js",
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     "Web Performance",
   ],
   openGraph: {
-    title: "Phan Van Thien | Senior Frontend & Full-stack Engineer",
+    title: "Phan Van Thien | Frontend & Full-stack Software Engineer",
     description:
       "Production interfaces, real-time WebGL, shared design systems, and performance improvements with measurable results.",
     type: "website",
@@ -49,7 +49,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${geistSans.className} antialiased`}
       >

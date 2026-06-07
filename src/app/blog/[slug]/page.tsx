@@ -1,153 +1,138 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { notFound } from "next/navigation";
-import { MDXRemote } from "next-mdx-remote/rsc";
-import rehypePrettyCode from "rehype-pretty-code";
-import { ArrowLeft, CalendarDays, Clock } from "lucide-react";
 import Link from "next/link";
-import { AuthorCard } from "@/components/blog/AuthorCard";
-import { BlogCard } from "@/components/blog/BlogCard";
-import { mdxComponents } from "@/components/blog/MDXComponents";
-import { ReadingProgress } from "@/components/blog/ReadingProgress";
-import { TableOfContents } from "@/components/blog/TableOfContents";
-import { GlassCard } from "@/components/ui/GlassCard";
-import { formatPostDate, getAllPosts, getPostBySlug, getRelatedPosts } from "@/lib/blog";
+import { notFound } from "next/navigation";
+import { ArrowLeft, CalendarDays, Clock } from "lucide-react";
+import { InlineTOC } from "fumadocs-ui/components/inline-toc";
+import defaultMdxComponents from "fumadocs-ui/mdx";
+import { blog } from "@/lib/source";
+import { formatPostDate, getRelatedPosts } from "@/lib/blog";
+import { PostCard } from "@/components/blog/PostCard";
+import { BlogToc } from "@/components/blog/BlogToc";
 
 type BlogPostPageProps = {
   params: Promise<{ slug: string }>;
 };
 
 export function generateStaticParams() {
-  return getAllPosts().map((post) => ({ slug: post.slug }));
+  return blog.getPages().map((page) => ({ slug: page.slugs[0] }));
 }
 
 export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const post = getPostBySlug(slug);
+  const page = blog.getPage([slug]);
 
-  if (!post) {
-    return {
-      title: "Post Not Found",
-    };
+  if (!page) {
+    return { title: "Post Not Found" };
   }
 
+  const { data } = page;
   return {
-    title: `${post.title} | Engineering Notes`,
-    description: post.description,
+    title: `${data.title} | Engineering Notes`,
+    description: data.description,
     openGraph: {
-      title: post.title,
-      description: post.description,
+      title: data.title,
+      description: data.description,
       type: "article",
-      publishedTime: post.publishedAt,
-      tags: post.tags,
+      publishedTime: data.publishedAt,
+      tags: data.tags,
     },
   };
 }
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const { slug } = await params;
-  const post = getPostBySlug(slug);
+  const page = blog.getPage([slug]);
 
-  if (!post) notFound();
+  if (!page) notFound();
 
-  const relatedPosts = getRelatedPosts(post);
+  const { data } = page;
+  const Mdx = data.body;
+  const related = getRelatedPosts(slug, data.tags);
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-zinc-950 text-zinc-100">
-      <ReadingProgress />
-      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_18%_8%,rgba(245,158,11,0.13),transparent_30%),radial-gradient(circle_at_85%_12%,rgba(245,158,11,0.10),transparent_28%),linear-gradient(180deg,#020617,#030712)]" />
-      <div className="pointer-events-none fixed inset-0 grid-overlay opacity-35" />
+    <div className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-8 lg:py-16">
+      <Link
+        href="/blog"
+        className="inline-flex items-center gap-2 text-sm text-fd-muted-foreground transition-colors hover:text-fd-foreground"
+      >
+        <ArrowLeft className="size-4" />
+        Back to engineering notes
+      </Link>
 
-      <article className="relative mx-auto max-w-7xl px-5 py-10 sm:px-8 lg:px-10">
-        <Link href="/blog" className="mb-14 inline-flex items-center gap-2 text-sm text-zinc-400 transition hover:text-accent">
-          <ArrowLeft className="size-4" />
-          Back to engineering notes
-        </Link>
-
-        <header className="mx-auto mb-14 max-w-4xl text-center">
-          <div className="mb-5 flex flex-wrap justify-center gap-2">
-            {post.tags.map((tag) => (
-              <span key={tag} className="rounded-sm border border-accent/20 bg-accent/5 px-3 py-1 text-xs uppercase tracking-[0.18em] text-accent">
-                {tag}
-              </span>
-            ))}
-          </div>
-          <h1 className="text-balance text-4xl font-semibold leading-tight text-white sm:text-6xl">{post.title}</h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-zinc-300">{post.description}</p>
-          <div className="mt-7 flex flex-wrap justify-center gap-5 text-sm text-zinc-400">
-            <span className="inline-flex items-center gap-2">
-              <CalendarDays className="size-4 text-accent" />
-              {formatPostDate(post.publishedAt)}
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <Clock className="size-4 text-accent" />
-              {post.readingTime}
-            </span>
-          </div>
-        </header>
-
-        {post.coverImage ? (
-          <div className="mx-auto mb-12 max-w-5xl">
-            <GlassCard className="p-2">
-              <div className="relative aspect-video overflow-hidden rounded-md border border-white/10 bg-black/45">
-                <Image
-                  src={post.coverImage}
-                  alt=""
-                  fill
-                  priority
-                  sizes="(min-width: 1024px) 1024px, 100vw"
-                  className="object-cover opacity-90 saturate-125"
-                />
-                <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(245,158,11,0.07)_1px,transparent_1px),linear-gradient(rgba(245,158,11,0.055)_1px,transparent_1px)] bg-[size:28px_28px] mix-blend-screen" />
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_20%,rgba(245,158,11,0.12),transparent_36%),linear-gradient(180deg,transparent,rgba(2,6,23,0.28))]" />
+      <div className="mt-10 lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-10">
+        <article className="mx-auto min-w-0 max-w-3xl lg:mx-0">
+          <header>
+            {data.tags.length ? (
+              <div className="mb-4 flex flex-wrap gap-2">
+                {data.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-md bg-fd-primary/10 px-2 py-0.5 text-xs font-medium text-fd-primary"
+                  >
+                    {tag}
+                  </span>
+                ))}
               </div>
-            </GlassCard>
-          </div>
-        ) : null}
+            ) : null}
+            <h1 className="text-balance text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+              {data.title}
+            </h1>
+            {data.description ? (
+              <p className="mt-4 text-lg text-fd-muted-foreground">{data.description}</p>
+            ) : null}
+            <div className="mt-6 flex flex-wrap items-center gap-5 text-sm text-fd-muted-foreground">
+              <span className="inline-flex items-center gap-1.5">
+                <CalendarDays className="size-4" />
+                {formatPostDate(data.publishedAt)}
+              </span>
+              {data.readingTime ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock className="size-4" />
+                  {data.readingTime}
+                </span>
+              ) : null}
+              {data.author ? <span>By {data.author}</span> : null}
+            </div>
+          </header>
 
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
-          <GlassCard className="p-5 sm:p-8 lg:p-10">
-            <div className="mdx-content">
-              <MDXRemote
-                source={post.content}
-                components={mdxComponents}
-                options={{
-                  mdxOptions: {
-                    rehypePlugins: [
-                      [
-                        rehypePrettyCode,
-                        {
-                          theme: "github-dark-dimmed",
-                          keepBackground: false,
-                        },
-                      ],
-                    ],
-                  },
-                }}
+          {data.coverImage ? (
+            <div className="relative mt-8 aspect-video overflow-hidden rounded-xl border border-fd-border">
+              <Image
+                src={data.coverImage}
+                alt=""
+                fill
+                priority
+                sizes="(min-width: 768px) 768px, 100vw"
+                className="object-cover"
               />
             </div>
-          </GlassCard>
+          ) : null}
 
-          <aside className="grid h-fit gap-5 lg:sticky lg:top-8">
-            <TableOfContents toc={post.toc} />
-            <AuthorCard />
-          </aside>
-        </div>
+          <InlineTOC items={data.toc} className="mt-8 lg:hidden" />
 
-        {relatedPosts.length ? (
-          <section className="mt-20">
-            <div className="mb-8">
-              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.36em] text-accent">Related</p>
-              <h2 className="text-3xl font-semibold text-white">Continue the signal</h2>
-            </div>
-            <div className="grid gap-6 md:grid-cols-3">
-              {relatedPosts.map((relatedPost, index) => (
-                <BlogCard key={relatedPost.slug} post={relatedPost} index={index} />
-              ))}
-            </div>
-          </section>
-        ) : null}
-      </article>
-    </main>
+          <div className="prose mt-8">
+            <Mdx components={defaultMdxComponents} />
+          </div>
+
+          {related.length ? (
+            <section className="mt-16 border-t border-fd-border pt-10">
+              <h2 className="text-2xl font-semibold">Continue reading</h2>
+              <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {related.map((post) => (
+                  <PostCard key={post.slug} post={post} />
+                ))}
+              </div>
+            </section>
+          ) : null}
+        </article>
+
+        <aside className="hidden lg:block">
+          <div className="sticky top-16">
+            <BlogToc items={data.toc} />
+          </div>
+        </aside>
+      </div>
+    </div>
   );
 }

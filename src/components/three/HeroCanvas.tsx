@@ -24,7 +24,7 @@ export function HeroCanvas() {
   return (
     <div ref={rootRef} className="absolute inset-0">
       <Canvas
-        className="size-full touch-none"
+        className="pointer-events-none size-full"
         dpr={[1, 1.35]}
         frameloop={active ? "demand" : "never"}
         camera={{ position: [0, 0.2, 7.2], fov: 42 }}
