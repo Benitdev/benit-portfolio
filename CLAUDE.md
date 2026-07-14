@@ -10,9 +10,10 @@ Package manager is **pnpm** (`pnpm@10.20.0`). Stack: Next.js 16 (App Router, Tur
 - `pnpm build` — production build (also regenerates Fumadocs `.source/`)
 - `pnpm lint` — ESLint (`eslint-config-next`); CI-equivalent gate
 - `pnpm exec tsc --noEmit` — typecheck (the project relies on this heavily; see i18n below)
+- `pnpm test` — vitest (contact API route only)
 - `pnpm exec fumadocs-mdx` — regenerate the blog content layer (`.source/`) by hand; runs automatically on `postinstall` and on dev/build
 
-There is **no test runner** configured — do not invent test commands. Verify changes with `tsc --noEmit`, `pnpm lint`, and `pnpm build`.
+Tests: vitest is configured for the contact API route only (`pnpm test`). The rest of the site is deliberately untested — verify with `tsc --noEmit`, `pnpm lint`, and `pnpm build`.
 
 `.source/` (Fumadocs-generated) is gitignored and lint-ignored; never edit it.
 
@@ -49,5 +50,5 @@ Geist is loaded from the **`geist` npm package** (self-hosted, full glyph covera
 
 - The homepage (`src/app/page.tsx`, server component) fetches blog posts and composes section components from `src/components/sections/`; nearly all sections are `"use client"` (they use `motion`/`useLanguage`). The root layout (`src/app/layout.tsx`) wraps everything in `LanguageProvider`.
 - `@/*` → `src/*`; `collections/*` → `.source/*` (Fumadocs).
-- WebGL hero is a hand-written GLSL particle field (`src/components/three/ParticleField.tsx`) loaded via dynamic import with `ssr: false`; it has reduced-motion and mobile fallbacks (the deliberate "senior Three.js" signal — keep it).
+- WebGL hero is a hand-built Three.js "developer room" scene: `src/components/sections/Hero.tsx` dynamically imports `src/components/three/HeroCanvas.tsx` (`ssr: false`), which renders `HeroScene.tsx` (room, desk, monitors with animated canvas-texture code screens) and the `HumanDeveloper` GLTF model (`public/models/human-developer/ManLongSleeves.glb`). It has reduced-motion and mobile fallbacks, an IntersectionObserver frameloop pause, and FPS-adaptive DPR/post-processing (the deliberate "senior Three.js" signal — keep it).
 - Helpers: `src/lib/motion.ts` (shared framer-motion variants), `src/lib/utils.ts` (`cn`), `src/lib/date.ts` (`formatPostDate`).

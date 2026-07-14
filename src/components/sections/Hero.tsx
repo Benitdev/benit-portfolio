@@ -70,12 +70,12 @@ export function Hero() {
         aria-hidden
       />
 
-      <div className="absolute inset-x-0 bottom-0 top-[18%] lg:inset-y-0 lg:left-[45%] lg:right-0">
+      <div className="absolute inset-x-0 bottom-0 top-[18%] lg:inset-y-0 lg:left-[41%] lg:right-0">
         <HeroCanvas />
       </div>
 
       <div
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(10,10,11,0.1)_30%,rgba(10,10,11,0.92)_78%,#0a0a0b)] lg:bg-[linear-gradient(90deg,#0a0a0b_0%,rgba(10,10,11,0.98)_34%,rgba(10,10,11,0.72)_51%,rgba(10,10,11,0.08)_78%,transparent)]"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(10,10,11,0.08)_30%,rgba(10,10,11,0.88)_80%,#0a0a0b)] lg:bg-[linear-gradient(90deg,#0a0a0b_0%,rgba(10,10,11,0.98)_32%,rgba(10,10,11,0.62)_47%,rgba(10,10,11,0.04)_72%,transparent)]"
         aria-hidden
       />
 
