@@ -87,9 +87,12 @@ export default function BlogPage() {
   const posts = getAllPostMetas();
   const tags = getAllTags();
   const [featured] = posts;
-  const averageRead = Math.round(
-    posts.reduce((total, post) => total + Number.parseInt(post.readingTime, 10), 0) / posts.length,
-  );
+  const readingMinutes = posts
+    .map((post) => Number.parseInt(post.readingTime, 10))
+    .filter((minutes) => Number.isFinite(minutes));
+  const averageRead = readingMinutes.length
+    ? Math.round(readingMinutes.reduce((total, minutes) => total + minutes, 0) / readingMinutes.length)
+    : 0;
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#09090a] text-zinc-100">

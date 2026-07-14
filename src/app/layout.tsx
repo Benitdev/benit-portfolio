@@ -9,6 +9,7 @@ import { LanguageProvider } from "@/i18n/LanguageProvider"
 import "./globals.css"
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: "Phan Van Thien | Frontend & Full-stack Software Engineer",
   description:
     "Da Nang-based engineer building fast React and Next.js interfaces, real-time WebGL, and full-stack features with React, TypeScript, Three.js, and Golang. Design systems, performance work, and enterprise delivery.",
@@ -46,6 +47,18 @@ export default function RootLayout({
       <body
         className={`${GeistSans.variable} ${GeistMono.variable} antialiased`}
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Person",
+              name: "Phan Van Thien",
+              jobTitle: "Frontend & Full-stack Software Engineer",
+              url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+            }),
+          }}
+        />
         <LanguageProvider>
           <SmoothScroll />
           <BackToTop />

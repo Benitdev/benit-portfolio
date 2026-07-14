@@ -3,12 +3,21 @@ import { NextResponse } from "next/server";
 const recipientEmail = process.env.CONTACT_TO_EMAIL ?? "benitdev@gmail.com";
 const fromEmail = process.env.RESEND_FROM_EMAIL ?? "Portfolio Contact <onboarding@resend.dev>";
 
+// Per-instance in-memory limiter (resets on redeploy; fine for portfolio traffic).
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+const RATE_LIMIT_MAX_REQUESTS = 5;
+const RATE_MAP_PRUNE_THRESHOLD = 1000;
+const HEADER_TEXT_MAX_LENGTH = 100;
+
 type ContactPayload = {
   name?: unknown;
   email?: unknown;
   message?: unknown;
   company?: unknown;
 };
+
+type RateWindow = { count: number; windowStart: number };
+const rateWindows = new Map<string, RateWindow>();
 
 function asText(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
@@ -27,7 +36,44 @@ function escapeHtml(value: string) {
     .replace(/'/g, "&#039;");
 }
 
+function sanitizeHeaderText(value: string) {
+  // Header fields must be single-line: strip control chars, collapse whitespace.
+  return value
+    .replace(/[\u0000-\u001F\u007F]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, HEADER_TEXT_MAX_LENGTH);
+}
+
+function getClientKey(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  return forwarded?.split(",")[0]?.trim() || "unknown";
+}
+
+function isRateLimited(key: string, now: number): boolean {
+  if (rateWindows.size > RATE_MAP_PRUNE_THRESHOLD) {
+    for (const [k, v] of rateWindows) {
+      if (now - v.windowStart >= RATE_LIMIT_WINDOW_MS) rateWindows.delete(k);
+    }
+  }
+  const entry = rateWindows.get(key);
+  if (!entry || now - entry.windowStart >= RATE_LIMIT_WINDOW_MS) {
+    rateWindows.set(key, { count: 1, windowStart: now });
+    return false;
+  }
+  if (entry.count >= RATE_LIMIT_MAX_REQUESTS) return true;
+  rateWindows.set(key, { ...entry, count: entry.count + 1 });
+  return false;
+}
+
 export async function POST(request: Request) {
+  if (isRateLimited(getClientKey(request), Date.now())) {
+    return NextResponse.json(
+      { message: "Too many messages. Please try again later." },
+      { status: 429 },
+    );
+  }
+
   let payload: ContactPayload;
 
   try {
@@ -64,14 +110,14 @@ export async function POST(request: Request) {
   const apiKey = process.env.RESEND_API_KEY;
 
   if (!apiKey) {
+    console.error("Contact form disabled: missing Resend API key configuration.");
     return NextResponse.json(
-      {
-        message: "Email service is not configured. Set RESEND_API_KEY to enable contact form delivery.",
-      },
+      { message: "The contact form is temporarily unavailable. Please email me directly." },
       { status: 503 },
     );
   }
 
+  const headerName = sanitizeHeaderText(name);
   const safeName = escapeHtml(name);
   const safeEmail = escapeHtml(email);
   const safeMessage = escapeHtml(message).replace(/\n/g, "<br />");
@@ -85,9 +131,9 @@ export async function POST(request: Request) {
     body: JSON.stringify({
       from: fromEmail,
       to: [recipientEmail],
-      subject: `Portfolio inquiry from ${name}`,
+      subject: `Portfolio inquiry from ${headerName}`,
       reply_to: email,
-      text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
+      text: `Name: ${headerName}\nEmail: ${email}\n\n${message}`,
       html: `
         <div style="font-family:Inter,Arial,sans-serif;color:#0f172a;line-height:1.6">
           <p style="margin:0 0 12px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#0891b2">Portfolio inquiry</p>
