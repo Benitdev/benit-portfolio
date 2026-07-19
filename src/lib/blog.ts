@@ -1,5 +1,11 @@
-import { blog, type BlogPage } from "@/lib/source";
+import type { Locale } from "@/i18n/config";
+import { assertBlogLocaleParity } from "@/lib/blogParity";
+import { blog, blogVi, type BlogPage } from "@/lib/source";
 import { formatPostDate } from "@/lib/date";
+
+const englishSlugs = blog.getPages().map((page) => page.slugs[0] ?? "");
+const vietnameseSlugs = blogVi.getPages().map((page) => page.slugs[0] ?? "");
+assertBlogLocaleParity(englishSlugs, vietnameseSlugs);
 
 export type BlogPostMeta = {
   title: string;
@@ -26,25 +32,33 @@ function toMeta(page: BlogPage): BlogPostMeta {
   };
 }
 
-export function getAllPostMetas(): BlogPostMeta[] {
-  return blog
+function getSource(locale: Locale) {
+  return locale === "vi" ? blogVi : blog;
+}
+
+export function getBlogPage(locale: Locale, slug: string) {
+  return getSource(locale).getPage([slug]);
+}
+
+export function getAllPostMetas(locale: Locale = "en"): BlogPostMeta[] {
+  return getSource(locale)
     .getPages()
     .map(toMeta)
     .sort((a, b) => Number(new Date(b.publishedAt)) - Number(new Date(a.publishedAt)));
 }
 
-export function getFeaturedPosts(limit = 3): BlogPostMeta[] {
-  const posts = getAllPostMetas();
+export function getFeaturedPosts(limit = 3, locale: Locale = "en"): BlogPostMeta[] {
+  const posts = getAllPostMetas(locale);
   const featured = posts.filter((post) => post.featured);
   return (featured.length ? featured : posts).slice(0, limit);
 }
 
-export function getAllTags(): string[] {
-  return Array.from(new Set(getAllPostMetas().flatMap((post) => post.tags))).sort();
+export function getAllTags(locale: Locale = "en"): string[] {
+  return Array.from(new Set(getAllPostMetas(locale).flatMap((post) => post.tags))).sort();
 }
 
-export function getRelatedPosts(slug: string, tags: string[], limit = 3): BlogPostMeta[] {
-  return getAllPostMetas()
+export function getRelatedPosts(slug: string, tags: string[], locale: Locale = "en", limit = 3): BlogPostMeta[] {
+  return getAllPostMetas(locale)
     .filter((candidate) => candidate.slug !== slug)
     .map((candidate) => ({
       post: candidate,
