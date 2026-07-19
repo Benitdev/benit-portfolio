@@ -123,10 +123,44 @@ describe("POST /api/contact", () => {
     expect(fetch).toHaveBeenCalledTimes(1);
     const [url, init] = vi.mocked(fetch).mock.calls[0] as [string, RequestInit];
     expect(url).toBe("https://api.resend.com/emails");
+    expect(init.signal).toBeInstanceOf(AbortSignal);
     const payload = JSON.parse(String(init.body));
     expect(payload.to).toEqual(["to@example.com"]);
     expect(payload.from).toBe("from@example.com");
     expect(payload.reply_to).toBe("t@example.com");
+  });
+
+  test("returns generic 502 when Resend rejects with a network error", async () => {
+    const errorMessage = "network connection details";
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError(errorMessage)));
+    const { POST } = await import("./route");
+    const response = await POST(makeRequest(validBody, "10.0.0.13"));
+    expect(response.status).toBe(502);
+    const body = await response.json();
+    expect(body).toEqual({
+      message: "Unable to send message right now. Please email me directly.",
+    });
+    expect(JSON.stringify(body)).not.toContain(errorMessage);
+    expect(JSON.stringify(body)).not.toContain("RESEND_API_KEY");
+    expect(JSON.stringify(body)).not.toContain("test-key");
+  });
+
+  test("returns generic 502 when Resend rejects with an AbortError", async () => {
+    const errorMessage = "Timed out";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockRejectedValue(new DOMException(errorMessage, "AbortError")),
+    );
+    const { POST } = await import("./route");
+    const response = await POST(makeRequest(validBody, "10.0.0.14"));
+    expect(response.status).toBe(502);
+    const body = await response.json();
+    expect(body).toEqual({
+      message: "Unable to send message right now. Please email me directly.",
+    });
+    expect(JSON.stringify(body)).not.toContain(errorMessage);
+    expect(JSON.stringify(body)).not.toContain("RESEND_API_KEY");
+    expect(JSON.stringify(body)).not.toContain("test-key");
   });
 
   test("HTML-escapes script tags in the email html body", async () => {

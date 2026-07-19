@@ -8,6 +8,7 @@ const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 const RATE_LIMIT_MAX_REQUESTS = 5;
 const RATE_MAP_PRUNE_THRESHOLD = 1000;
 const HEADER_TEXT_MAX_LENGTH = 100;
+const RESEND_TIMEOUT_MS = 8_000;
 
 type ContactPayload = {
   name?: unknown;
@@ -122,43 +123,54 @@ export async function POST(request: Request) {
   const safeEmail = escapeHtml(email);
   const safeMessage = escapeHtml(message).replace(/\n/g, "<br />");
 
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from: fromEmail,
-      to: [recipientEmail],
-      subject: `Portfolio inquiry from ${headerName}`,
-      reply_to: email,
-      text: `Name: ${headerName}\nEmail: ${email}\n\n${message}`,
-      html: `
-        <div style="font-family:Inter,Arial,sans-serif;color:#0f172a;line-height:1.6">
-          <p style="margin:0 0 12px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#0891b2">Portfolio inquiry</p>
-          <h1 style="margin:0 0 20px;font-size:24px;color:#020617">New message from ${safeName}</h1>
-          <table style="width:100%;max-width:560px;border-collapse:collapse;margin-bottom:20px">
-            <tr>
-              <td style="padding:8px 0;color:#64748b;width:90px">Name</td>
-              <td style="padding:8px 0;color:#020617;font-weight:600">${safeName}</td>
-            </tr>
-            <tr>
-              <td style="padding:8px 0;color:#64748b">Email</td>
-              <td style="padding:8px 0;color:#020617;font-weight:600">${safeEmail}</td>
-            </tr>
-          </table>
-          <div style="max-width:640px;padding:18px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc">
-            ${safeMessage}
+  let response: Response;
+
+  try {
+    response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: fromEmail,
+        to: [recipientEmail],
+        subject: `Portfolio inquiry from ${headerName}`,
+        reply_to: email,
+        text: `Name: ${headerName}\nEmail: ${email}\n\n${message}`,
+        html: `
+          <div style="font-family:Inter,Arial,sans-serif;color:#0f172a;line-height:1.6">
+            <p style="margin:0 0 12px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#0891b2">Portfolio inquiry</p>
+            <h1 style="margin:0 0 20px;font-size:24px;color:#020617">New message from ${safeName}</h1>
+            <table style="width:100%;max-width:560px;border-collapse:collapse;margin-bottom:20px">
+              <tr>
+                <td style="padding:8px 0;color:#64748b;width:90px">Name</td>
+                <td style="padding:8px 0;color:#020617;font-weight:600">${safeName}</td>
+              </tr>
+              <tr>
+                <td style="padding:8px 0;color:#64748b">Email</td>
+                <td style="padding:8px 0;color:#020617;font-weight:600">${safeEmail}</td>
+              </tr>
+            </table>
+            <div style="max-width:640px;padding:18px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc">
+              ${safeMessage}
+            </div>
           </div>
-        </div>
-      `,
-    }),
-  });
+        `,
+      }),
+      signal: AbortSignal.timeout(RESEND_TIMEOUT_MS),
+    });
+  } catch (error) {
+    const isAbortError = error instanceof DOMException && error.name === "AbortError";
+    console.error("Resend contact email transport failed:", { isAbortError });
+    return NextResponse.json(
+      { message: "Unable to send message right now. Please email me directly." },
+      { status: 502 },
+    );
+  }
 
   if (!response.ok) {
-    const error = await response.text();
-    console.error("Resend contact email failed:", error);
+    console.error("Resend contact email failed:", { status: response.status });
     return NextResponse.json({ message: "Unable to send message right now. Please email me directly." }, { status: 502 });
   }
 
