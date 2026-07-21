@@ -5,7 +5,7 @@ export const en = {
     label: "Language",
   },
   nav: {
-    links: ["Work", "About", "Toolkit", "Approach", "Writing"],
+    links: ["Work", "About", "Toolkit", "Approach", "Experience", "Writing"],
     contact: "Contact",
     role: "Software engineer",
     menuIndex: "Navigation index",
@@ -23,12 +23,14 @@ export const en = {
       "I turn complex requirements into clear, measurable, production-ready digital systems.",
     techTags: ["React / Next.js", "WebGL", "Typed services"],
     primaryCta: "View selected work",
-    secondaryCta: "Get in touch",
+    secondaryCta: "Contact",
     selectedWork: "Selected work",
     selectedWorkNote: "Production systems and measurable outcomes",
     specialties: ["Interface architecture", "WebGL systems", "Performance engineering"],
     artifactLabel: "System artifact 01",
     artifactNote: "Pointer reactive / 30 fps",
+    identityRole: "Frontend & Full-stack Engineer",
+    identityStack: "React · Next.js · WebGL · 3+ yrs, enterprise",
   },
   proof: {
     badge: "Proof in production",
@@ -212,10 +214,30 @@ export const en = {
       },
     ],
   },
+  testimonials: {
+    eyebrow: "Endorsements",
+    title: "What teammates say",
+    subhead:
+      "Short words from people I've shipped production software with.",
+    items: [
+      {
+        quote:
+          "[Replace with a 1–2 sentence quote from a manager or teammate — ideally naming what you shipped and the impact.]",
+        author: "[Name]",
+        role: "[Role · Company]",
+      },
+      {
+        quote:
+          "[A second short endorsement. Two sentences max keeps it scannable and credible.]",
+        author: "[Name]",
+        role: "[Role · Company]",
+      },
+    ],
+  },
   contact: {
     title: "Start a conversation",
     subhead:
-      "Open to senior frontend, WebGL, and full-stack roles, plus selective contract work. Share what you're building and I'll reply within two business days.",
+      "Open to frontend, WebGL, and full-stack roles, plus selective contract work. Share what you're building and I'll reply within two business days.",
     nameLabel: "Name",
     emailLabel: "Email",
     messageLabel: "Message",

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 64" fill="none" role="img" aria-label="benit">
+  <title>benit</title>
+  <path d="M19 9V39.5C19 50.3 26.8 56 36.6 56C47.4 56 55 48.1 55 37.8C55 27.5 47.7 20 37.6 20C29.4 20 23.7 24.1 19 30.2" stroke="#f5f0e8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M36.8 20C47.5 20 55 27.5 55 37.8C55 48.1 47.4 56 36.6 56" stroke="#e3a857" stroke-width="6" stroke-linecap="round"/>
+  <rect x="49.5" y="34.5" width="7" height="7" rx="1.5" fill="#f0c283"/>
+  <text
+    x="78"
+    y="42"
+    fill="#f5f0e8"
+    font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif"
+    font-size="32"
+    font-weight="600"
+    letter-spacing="-1.2"
+  >beni<tspan fill="#e3a857">t</tspan></text>
+</svg>

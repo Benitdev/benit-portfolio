@@ -5,11 +5,13 @@ import { TOCItem } from "fumadocs-core/toc";
 import { TOCProvider } from "fumadocs-ui/components/toc";
 import { BookOpenText, ChevronDown, CornerDownRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { BlogCopy } from "@/data/blogCopy";
 
 type BlogTocProps = {
   items: TOCItemType[];
   variant?: "sidebar" | "inline";
   className?: string;
+  copy: BlogCopy["article"];
 };
 
 function TocLinks({ items }: { items: TOCItemType[] }) {
@@ -62,7 +64,7 @@ function TocLinks({ items }: { items: TOCItemType[] }) {
   );
 }
 
-export function BlogToc({ items, variant = "sidebar", className }: BlogTocProps) {
+export function BlogToc({ items, variant = "sidebar", className, copy }: BlogTocProps) {
   if (items.length === 0) return null;
 
   if (variant === "inline") {
@@ -80,8 +82,8 @@ export function BlogToc({ items, variant = "sidebar", className }: BlogTocProps)
                 <BookOpenText className="size-4" />
               </span>
               <span>
-                <span className="block text-sm font-medium text-fd-foreground">Reading map</span>
-                <span className="block text-xs text-fd-muted-foreground">{items.length} sections</span>
+                <span className="block text-sm font-medium text-fd-foreground">{copy.tocTitle}</span>
+                <span className="block text-xs text-fd-muted-foreground">{items.length} {copy.tocSections}</span>
               </span>
             </span>
             <ChevronDown className="size-4 text-fd-muted-foreground transition-transform duration-300 group-open:rotate-180" />
@@ -97,7 +99,7 @@ export function BlogToc({ items, variant = "sidebar", className }: BlogTocProps)
   return (
     <TOCProvider toc={items}>
       <nav
-        aria-label="Table of contents"
+        aria-label={copy.tocAria}
         className={cn(
           "relative isolate overflow-hidden rounded-xl border border-[#e3a857]/20 bg-fd-card/55 shadow-[0_24px_70px_-38px_rgba(227,168,87,0.18)] backdrop-blur-xl",
           className,
@@ -115,8 +117,8 @@ export function BlogToc({ items, variant = "sidebar", className }: BlogTocProps)
               <BookOpenText className="size-4" strokeWidth={1.8} />
             </span>
             <div>
-              <p className="text-sm font-semibold text-[#f3e5cc]">Reading map</p>
-              <p className="mt-0.5 text-[11px] text-fd-muted-foreground">Follow the active section</p>
+              <p className="text-sm font-semibold text-[#f3e5cc]">{copy.tocTitle}</p>
+              <p className="mt-0.5 text-[11px] text-fd-muted-foreground">{copy.tocFollow}</p>
             </div>
           </div>
           <span className="rounded-full border border-[#e3a857]/25 bg-[#e3a857]/[0.06] px-2 py-1 font-mono text-[10px] tabular-nums text-[#e3a857]/80">
@@ -130,7 +132,7 @@ export function BlogToc({ items, variant = "sidebar", className }: BlogTocProps)
 
         <footer className="relative flex items-center gap-2 border-t border-[#e3a857]/15 px-4 py-3 text-[10px] uppercase tracking-[0.14em] text-[#e3a857]/60">
           <span className="size-1.5 rounded-full bg-[#e3a857] shadow-[0_0_12px_rgba(227,168,87,0.65)]" />
-          Scroll synced
+          {copy.tocSynced}
         </footer>
       </nav>
     </TOCProvider>

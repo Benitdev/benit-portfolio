@@ -56,7 +56,7 @@ export function HeroCanvas() {
         // Shadows only when post is viable (desktop + healthy FPS); mobile uses ContactShadows
         shadows={postEnabled}
         frameloop={active ? "always" : "never"}
-        camera={{ position: [0.2, 0.15, 7.7], fov: 39 }}
+        camera={{ position: [0.2, 0.12, 7.45], fov: 39 }}
         gl={{
           // Composer provides its own AA when post is on; skip MSAA on the base pass
           antialias: !postEnabled,
@@ -69,7 +69,7 @@ export function HeroCanvas() {
         style={{ position: "absolute", inset: 0 }}
         onCreated={({ gl, invalidate }) => {
           gl.setClearColor(0x000000, 0);
-          gl.toneMappingExposure = 1.12;
+          gl.toneMappingExposure = 1.32;
           gl.outputColorSpace = THREE.SRGBColorSpace;
           invalidate();
         }}
@@ -94,7 +94,7 @@ export function HeroCanvas() {
           {postEnabled && (
             <EffectComposer multisampling={0} enableNormalPass={false}>
               <Bloom mipmapBlur intensity={0.42} luminanceThreshold={0.85} luminanceSmoothing={0.28} radius={0.65} />
-              <Vignette offset={0.24} darkness={0.36} />
+              <Vignette offset={0.24} darkness={0.28} />
               <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
             </EffectComposer>
           )}

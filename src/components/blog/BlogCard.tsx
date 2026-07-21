@@ -6,26 +6,28 @@ import Image from "next/image";
 import { ArrowUpRight, Clock } from "lucide-react";
 import type { BlogPostMeta } from "@/lib/blog";
 import { formatPostDate } from "@/lib/date";
+import { fadeUpInView } from "@/lib/motion";
 import { GlassCard } from "@/components/ui/GlassCard";
+import type { Locale } from "@/i18n/config";
 
 type BlogCardProps = {
   post: BlogPostMeta;
   index?: number;
   featured?: boolean;
+  locale?: Locale;
+  readLabel?: string;
 };
 
-export function BlogCard({ post, index = 0, featured = false }: BlogCardProps) {
+export function BlogCard({ post, index = 0, featured = false, locale = "en", readLabel = "Read article" }: BlogCardProps) {
   const reduce = useReducedMotion();
+  const basePath = locale === "vi" ? "/blog/vi" : "/blog";
 
   return (
     <motion.article
-      initial={reduce ? false : { opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-70px" }}
-      transition={{ duration: 0.65, delay: index * 0.07, ease: [0.16, 1, 0.3, 1] }}
+      {...fadeUpInView(reduce, { index, stagger: 0.07 })}
       className="h-full"
     >
-      <Link href={`/blog/${post.slug}`} className="block h-full">
+      <Link href={`${basePath}/${post.slug}`} className="block h-full">
         <GlassCard className={`group flex h-full flex-col overflow-hidden ${featured ? "" : ""}`}>
           <div className={`relative overflow-hidden ${featured ? "aspect-[2.4/1]" : "aspect-[16/10]"}`}>
             {post.coverImage ? (
@@ -46,8 +48,8 @@ export function BlogCard({ post, index = 0, featured = false }: BlogCardProps) {
           </div>
 
           <div className={`flex flex-1 flex-col ${featured ? "p-7" : "p-6"}`}>
-            <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-500">
-              <span>{formatPostDate(post.publishedAt)}</span>
+            <div className="flex flex-wrap items-center gap-3 text-[13px] text-zinc-400">
+              <span>{formatPostDate(post.publishedAt, locale)}</span>
               <span className="inline-flex items-center gap-1.5">
                 <Clock className="size-3.5" />
                 {post.readingTime}
@@ -56,21 +58,21 @@ export function BlogCard({ post, index = 0, featured = false }: BlogCardProps) {
 
             <h3
               className={`mt-3 text-balance font-semibold text-zinc-50 transition group-hover:text-white ${
-                featured ? "text-2xl" : "min-h-14 line-clamp-2 text-lg"
+              featured ? "text-2xl" : "min-h-14 line-clamp-2 text-xl"
               }`}
             >
               {post.title}
             </h3>
             <p
-              className={`mt-2 flex-1 text-sm leading-6 text-zinc-400 ${
+              className={`mt-2 flex-1 text-[15px] leading-6 text-zinc-300 ${
                 featured ? "" : "line-clamp-3"
               }`}
             >
               {post.description}
             </p>
 
-            <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-[13px] font-medium text-accent">
-              Read article
+            <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-medium text-accent">
+              {readLabel}
               <ArrowUpRight className="size-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </span>
           </div>

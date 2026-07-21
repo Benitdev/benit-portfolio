@@ -1,0 +1,106 @@
+---
+title: "Observability cho hệ thống sản phẩm Cloud"
+slug: "cloud-systems-observability"
+description: "Kết nối log, metric và trace với câu hỏi sản phẩm để công việc on-call tạo ra những cải thiện người dùng thực sự cảm nhận được."
+publishedAt: "2026-01-24"
+readingTime: "7 phút đọc"
+tags:
+  - Cloud
+  - Backend
+  - Hệ thống
+coverImage: "/blog/cloud-systems-observability.webp"
+author: "Phan Van Thien"
+featured: false
+---
+
+Phần lớn team không gặp vấn đề observability. Họ gặp vấn đề *chuyển ngữ*. Họ thu thập lượng telemetry khổng lồ nhưng vẫn không trả lời được câu hỏi quan trọng nhất khi có incident: người dùng nào đang bị ảnh hưởng và vì sao. Bài viết này tập trung vào việc nối log, metric và trace trực tiếp với outcome sản phẩm để công việc on-call kết thúc bằng thay đổi mà người dùng cảm nhận được.
+
+## Observability là một mối quan tâm sản phẩm
+
+Sai lầm đầu tiên là xem observability như plumbing hạ tầng do platform team sở hữu. CPU graph và pod restart quan trọng, nhưng hiếm khi giải thích vì sao checkout chậm hoặc tỷ lệ hoàn tất onboarding giảm sau một đêm.
+
+Observability xứng đáng với chi phí khi nó trả lời được câu hỏi sản phẩm:
+
+- Người dùng có hoàn thành những hành trình quan trọng không?
+- Khi thất bại, lỗi bắt đầu ở đâu trong hệ thống?
+- Mất bao lâu để phân biệt một dao động nhỏ với outage thật sự?
+
+Nếu dashboard không trả lời được những câu đó, bạn có monitoring chứ chưa có observability.
+
+## Bắt đầu từ hành trình quan trọng, không phải service
+
+Hãy bắt đầu với vài hành trình định nghĩa sản phẩm như đăng ký, checkout, publish hoặc sync, rồi gắn signal vào từng bước thay vì từng microservice.
+
+Ở mỗi bước, ghi lại bốn điều:
+
+- **Latency** tại boundary người dùng trải nghiệm.
+- **Dependency latency** cho các call mà bước đó thực hiện.
+- **Error rate**, tách lỗi do người dùng và lỗi hệ thống.
+- **Saturation** như queue depth, connection pool hoặc concurrency.
+
+Đây là USE và RED method được áp dụng có chủ đích: không instrument mọi thứ, chỉ instrument đường đi đến outcome.
+
+## Log cần có cấu trúc
+
+Structured log được viết cho điều tra, không phải để đọc như văn xuôi. Một record hữu ích nêu operation, actor, resource, result và duration dưới dạng field để không phải parse câu chữ bằng regex lúc 3 giờ sáng.
+
+```ts
+logger.info("invoice.created", {
+  accountId,
+  invoiceId,
+  durationMs,
+  paymentProvider,
+  result: "ok",
+});
+```
+
+### Làm cho mọi log có thể join
+
+Thói quen có leverage cao nhất là truyền correlation ID hoặc trace ID qua mọi log line của request. Khi log, metric và trace chia sẻ cùng key, spike trên dashboard chỉ cách các log line gây ra nó một click.
+
+> Metric cho biết *có gì đó sai*. Trace cho biết *ở đâu*. Log cho biết *vì sao*. Nếu không chung identifier, bạn đang điều tra ba hệ thống không liên quan.
+
+## Metric cho xu hướng, trace cho nguyên nhân
+
+Metric rẻ, tổng hợp và phù hợp cho alert lẫn trend. Trace đắt, chi tiết và phù hợp để giải thích một request chậm. Hãy dùng mỗi loại đúng mục đích:
+
+- Alert bằng **metric**: error-budget burn, p95 latency và saturation.
+- Chẩn đoán bằng **trace**: span nào chiếm phần lớn request.
+- Xác nhận bằng **log**: parameter và error message chính xác.
+
+Tail-based sampling giúp trace có chi phí hợp lý: giữ request chậm hoặc lỗi, bỏ request bình thường và nhận signal cần thiết mà không phải trả hóa đơn cho toàn bộ traffic.
+
+## Alert theo triệu chứng, không theo nguyên nhân
+
+Chỉ đánh thức con người vì điều người dùng cảm nhận: error tăng trên hành trình quan trọng, latency vượt SLO hoặc queue bị đứng. Không page chỉ vì CPU cao; đó là nguyên nhân có thể có hoặc không tạo ra triệu chứng.
+
+Gắn alert vào **service level objective** và error budget. SLO biến câu “điều này có tệ không?” thành một con số. Nếu hành trình cần thành công 99,9% trong 30 ngày, budget là khoảng lỗi được phép trước khi page là hợp lý.
+
+```ts
+const target = 0.999;
+const windowRequests = 1_000_000;
+const allowedFailures = windowRequests * (1 - target); // 1,000
+const burned = observedFailures / allowedFailures;
+
+if (burned > 0.5) {
+  notifyOnCall("checkout SLO: 50% of error budget consumed");
+}
+```
+
+## Thiết kế cho người nhận page
+
+Người phản ứng lúc 3 giờ sáng hiếm khi là người viết code. Hãy tối ưu cho họ.
+
+- Mỗi alert liên kết đến runbook với ba điều đầu tiên cần kiểm tra.
+- Dashboard mở đúng hành trình bị ảnh hưởng, không phải một bức tường graph.
+- Mỗi panel trả lời một câu hỏi; nếu không gọi tên được câu hỏi, hãy xóa panel.
+
+Dashboard cần tribal knowledge để hiểu sẽ thất bại đúng lúc incident xảy ra.
+
+## Khép kín vòng lặp sau mỗi incident
+
+Observability không phải thiết lập một lần. Sau mỗi incident, hãy hỏi: *signal nào có thể phát hiện điều này sớm hơn một giờ?* Sau đó thêm chính xác signal đó. Qua một năm, quá trình này tích lũy thành hệ thống cảnh báo trước người dùng.
+
+## Mạch tư duy chính
+
+Observability tốt là sự đồng cảm được biểu diễn bằng telemetry. Instrument hành trình người dùng quan tâm, làm cho mọi signal có thể join, alert theo triệu chứng và xem mỗi incident như feedback cho instrumentation. Khi đó on-call không còn là khảo cổ học mà trở lại đúng nghĩa engineering.

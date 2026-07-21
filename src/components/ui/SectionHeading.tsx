@@ -22,12 +22,12 @@ export function SectionHeading({ eyebrow, title, copy, align = "left", className
       whileInView="visible"
       viewport={{ once: true, margin: "-90px", amount: 0.35 }}
       variants={staggerContainer}
-      className={cn("mb-14 max-w-2xl", centered && "mx-auto text-center", className)}
+      className={cn("mb-10 max-w-[46rem] sm:mb-12", centered && "mx-auto text-center", className)}
     >
       {eyebrow ? (
         <motion.span
           variants={fadeUpItem}
-          className="font-mono text-[11px] uppercase tracking-[0.24em] text-accent/80"
+          className="font-mono text-xs uppercase tracking-[0.16em] text-accent/85"
         >
           {eyebrow}
         </motion.span>
@@ -42,7 +42,7 @@ export function SectionHeading({ eyebrow, title, copy, align = "left", className
       <motion.h2
         variants={fadeUpItem}
         className={cn(
-          "text-balance text-3xl font-semibold leading-[1.06] tracking-[-0.03em] text-zinc-50 sm:text-[2.65rem]",
+          "text-balance text-3xl font-semibold leading-[1.08] tracking-[-0.03em] text-zinc-50 sm:text-[2.5rem]",
           "mt-4",
         )}
       >
@@ -50,7 +50,7 @@ export function SectionHeading({ eyebrow, title, copy, align = "left", className
       </motion.h2>
 
       {copy ? (
-        <motion.p variants={fadeUpItem} className="mt-5 text-pretty text-[15px] leading-7 text-zinc-400">
+        <motion.p variants={fadeUpItem} className="mt-4 max-w-[64ch] text-pretty text-base leading-7 text-zinc-300">
           {copy}
         </motion.p>
       ) : null}

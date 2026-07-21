@@ -38,18 +38,22 @@ export function HeroScene() {
     <>
       {/* Lean light set: every punctual light multiplies all lit fragments.
           Ambient + hemi + one key directional. Ceiling/desk spots live in-room. */}
-      <ambientLight intensity={0.28} color="#cfc6b8" />
-      <hemisphereLight color="#d4b892" groundColor="#060606" intensity={0.52} />
-      <directionalLight position={[-3.2, 5.2, 4.8]} color="#fff1da" intensity={1.35} />
+      <ambientLight intensity={0.46} color="#d9d2c8" />
+      <hemisphereLight color="#e2c9a5" groundColor="#060606" intensity={0.8} />
+      <directionalLight position={[-3.2, 5.2, 4.8]} color="#fff1da" intensity={1.85} />
+      <pointLight position={[0.2, 0.15, 2.7]} color="#ffd7a0" intensity={10.5} distance={5.2} decay={2} />
       {!isMobile ? (
-        <directionalLight position={[2.4, 1.2, 2.2]} color="#8a90a8" intensity={0.28} />
+        <>
+          <directionalLight position={[2.4, 1.2, 2.2]} color="#a8b2c5" intensity={0.38} />
+          <pointLight position={[1.8, 1.15, -1.1]} color="#8fa4c4" intensity={7.5} distance={4.6} decay={2} />
+        </>
       ) : null}
 
       <CameraRig pointer={pointer} />
 
       {/* No Float wrapper — DeveloperRoom already has a subtle bob; Float + ContactShadows
           forced a shadow reproject every frame for almost no visual gain. */}
-      <group position={[0.08, -0.02, 0]} rotation={[0.03, -0.08, 0]} scale={isMobile ? 0.76 : 0.88}>
+      <group position={[0.12, -0.02, 0]} rotation={[0.03, -0.08, 0]} scale={isMobile ? 0.72 : 0.94}>
         <DeveloperRoom pointer={pointer} isMobile={isMobile} />
       </group>
 

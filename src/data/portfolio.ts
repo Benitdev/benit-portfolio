@@ -19,6 +19,7 @@ export const navLinks = [
   { href: "#about" },
   { href: "#stack" },
   { href: "#approach" },
+  { href: "#experience" },
   { href: "#blog-preview" },
 ];
 

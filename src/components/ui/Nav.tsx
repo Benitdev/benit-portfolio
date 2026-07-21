@@ -1,29 +1,36 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { navLinks } from "@/data/portfolio";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { BenitLogo } from "@/components/ui/BenitLogo";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 import { cn } from "@/lib/utils";
 
-const sectionIds = navLinks.map((link) => link.href.replace("#", ""));
+const sectionIds = [
+  ...navLinks.map((link) => link.href.replace("#", "")),
+  "endorsements",
+  "contact",
+];
+
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export function Nav() {
   const { dict } = useLanguage();
   const t = dict.nav;
+  const reduce = useReducedMotion();
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("");
   const [open, setOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const wasOpen = useRef(false);
+  const { scrollY } = useScroll();
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  useMotionValueEvent(scrollY, "change", (latest) => setScrolled(latest > 20));
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -42,6 +49,68 @@ export function Nav() {
     return () => observer.disconnect();
   }, []);
 
+  // Escape, body scroll lock, focus trap, restore focus
+  useEffect(() => {
+    if (!open) {
+      if (wasOpen.current) {
+        toggleRef.current?.focus();
+        wasOpen.current = false;
+      }
+      return;
+    }
+
+    wasOpen.current = true;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const panel = panelRef.current;
+    const getFocusable = () =>
+      panel
+        ? Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+            (el) => !el.hasAttribute("disabled") && el.tabIndex !== -1,
+          )
+        : [];
+
+    // Move focus into the panel once open
+    requestAnimationFrame(() => {
+      const items = getFocusable();
+      items[0]?.focus();
+    });
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setOpen(false);
+        return;
+      }
+
+      if (event.key !== "Tab" || !panel) return;
+
+      const items = getFocusable();
+      if (items.length === 0) return;
+
+      const first = items[0];
+      const last = items[items.length - 1];
+      const activeEl = document.activeElement as HTMLElement | null;
+
+      if (event.shiftKey) {
+        if (activeEl === first || !panel.contains(activeEl)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (activeEl === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-3 py-3 sm:px-5 sm:py-4">
       <nav
@@ -55,43 +124,42 @@ export function Nav() {
         <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-accent/80 via-white/[0.08] to-transparent" />
         <span className="pointer-events-none absolute bottom-0 left-0 h-px w-20 bg-accent/30" />
 
-        <Link
+        <a
           href="#home"
           aria-label={t.home}
-          className="group flex h-10 shrink-0 items-center gap-3 px-2"
+          className="group flex h-10 shrink-0 items-center gap-3 px-1.5 sm:px-2"
         >
-          <span className="relative grid size-8 place-items-center overflow-hidden rounded-[3px] border border-accent/35 bg-accent/[0.08] font-mono text-[10px] font-semibold tracking-[0.08em] text-accent-soft transition-colors duration-300 group-hover:border-accent/60 group-hover:bg-accent/[0.14]">
-            <span className="absolute left-0 top-0 size-1.5 border-l border-t border-accent" />
-            <span className="absolute bottom-0 right-0 size-1.5 border-b border-r border-accent" />
-            PVT
-          </span>
-          <span className="hidden sm:block">
-            <span className="block text-[12px] font-semibold tracking-[-0.01em] text-zinc-100 transition-colors group-hover:text-white">
+          <BenitLogo
+            variant="mark"
+            className="size-8 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 sm:size-9"
+          />
+          <span className="min-w-0 border-l border-white/[0.1] pl-3 md:hidden lg:block">
+            <span className="block truncate text-[13px] font-semibold leading-4 tracking-[-0.01em] text-zinc-100 transition-colors group-hover:text-white">
               Phan Van Thien
             </span>
-            <span className="mt-0.5 block font-mono text-[7px] uppercase tracking-[0.18em] text-zinc-600">
+            <span className="mt-1 block font-mono text-[8px] uppercase leading-none tracking-[0.14em] text-zinc-400">
               {t.role}
             </span>
           </span>
-        </Link>
+        </a>
 
         <div className="hidden h-full items-center md:flex">
           {navLinks.map((link, index) => {
             const id = link.href.replace("#", "");
             const isActive = active === id;
             return (
-              <Link
+              <a
                 key={link.href}
                 href={link.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "group relative flex h-full items-center gap-1.5 px-3 text-[12px] font-medium transition-colors duration-300 lg:px-4",
-                  isActive ? "text-zinc-50" : "text-zinc-500 hover:text-zinc-200",
+                  "group relative flex h-full items-center gap-1.5 px-2.5 text-[13px] font-medium transition-colors duration-300 lg:px-3.5",
+                  isActive ? "text-zinc-50" : "text-zinc-400 hover:text-zinc-200",
                 )}
               >
                 <span
                   className={cn(
-                    "font-mono text-[7px] tabular-nums transition-colors duration-300",
+                    "font-mono text-[8px] tabular-nums transition-colors duration-300",
                     isActive ? "text-accent" : "text-zinc-700 group-hover:text-accent/50",
                   )}
                 >
@@ -99,13 +167,15 @@ export function Nav() {
                 </span>
                 {isActive ? (
                   <motion.span
-                    layoutId="nav-indicator"
-                    className="absolute inset-x-3 bottom-0 h-px bg-accent shadow-[0_0_10px_rgba(227,168,87,0.75)] lg:inset-x-4"
-                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    layoutId={reduce ? undefined : "nav-indicator"}
+                    className="absolute inset-x-2.5 bottom-0 h-0.5 rounded-full bg-accent shadow-[0_0_12px_rgba(227,168,87,0.8)] lg:inset-x-3.5"
+                    transition={
+                      reduce ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 32 }
+                    }
                   />
                 ) : null}
                 {t.links[index]}
-              </Link>
+              </a>
             );
           })}
         </div>
@@ -113,19 +183,27 @@ export function Nav() {
         <div className="flex items-center gap-2">
           <LanguageSwitcher className="hidden sm:flex" />
           <span className="hidden h-5 w-px bg-white/[0.08] lg:block" />
-          <Link
+          <a
             href="#contact"
-            className="group hidden h-9 items-center gap-3 rounded-[3px] border border-accent/30 bg-accent/[0.07] pl-3 pr-1 text-[11px] font-medium text-accent-soft transition duration-300 hover:border-accent/55 hover:bg-accent/[0.12] sm:inline-flex"
+            aria-current={active === "contact" ? "page" : undefined}
+            className={cn(
+              "group hidden h-9 items-center gap-3 rounded-[3px] border pl-3 pr-1 text-[13px] font-medium transition duration-300 sm:inline-flex",
+              active === "contact"
+                ? "border-accent/60 bg-accent/[0.14] text-accent-soft"
+                : "border-accent/30 bg-accent/[0.07] text-accent-soft hover:border-accent/55 hover:bg-accent/[0.12]",
+            )}
           >
             {t.contact}
             <span className="grid size-7 place-items-center rounded-[2px] bg-accent text-[#171006] transition-transform duration-300 group-hover:rotate-3">
               <ArrowUpRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </span>
-          </Link>
+          </a>
           <button
+            ref={toggleRef}
             type="button"
             aria-label={t.toggleMenu}
             aria-expanded={open}
+            aria-controls="mobile-nav-panel"
             onClick={() => setOpen((value) => !value)}
             className="grid size-9 place-items-center rounded-[3px] border border-white/[0.08] text-zinc-300 transition hover:border-accent/30 hover:bg-accent/[0.06] hover:text-accent md:hidden"
           >
@@ -134,24 +212,29 @@ export function Nav() {
         </div>
       </nav>
 
-      <AnimatePresence>
+      <AnimatePresence mode="wait">
         {open ? (
           <motion.div
-            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            ref={panelRef}
+            id="mobile-nav-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t.menuIndex}
+            initial={reduce ? false : { opacity: 0, y: -8, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.98 }}
-            transition={{ duration: 0.22 }}
+            exit={reduce ? undefined : { opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ duration: reduce ? 0 : 0.22 }}
             className="glass-panel pointer-events-auto absolute top-[72px] w-[calc(100%-1.5rem)] max-w-6xl rounded-[6px] p-2 backdrop-blur-xl md:hidden"
           >
-            <div className="mb-1 flex items-center justify-between border-b border-white/[0.08] px-3 py-2 font-mono text-[8px] uppercase tracking-[0.18em] text-zinc-600">
+            <div className="mb-1 flex items-center justify-between border-b border-white/[0.08] px-3 py-2 font-mono text-[8px] uppercase tracking-[0.18em] text-zinc-500">
               <span>{t.menuIndex}</span>
-              <span className="text-accent/60">PVT / 2026</span>
+              <span className="text-accent/60">benit / 2026</span>
             </div>
             {navLinks.map((link, index) => {
               const id = link.href.replace("#", "");
               const isActive = active === id;
               return (
-                <Link
+                <a
                   key={link.href}
                   href={link.href}
                   onClick={() => setOpen(false)}
@@ -164,26 +247,34 @@ export function Nav() {
                   )}
                 >
                   <span className="flex items-center gap-3">
-                    <span className={cn("font-mono text-[8px]", isActive ? "text-accent" : "text-zinc-700")}>0{index + 1}</span>
+                    <span className={cn("font-mono text-[8px]", isActive ? "text-accent" : "text-zinc-700")}>
+                      0{index + 1}
+                    </span>
                     {t.links[index]}
                   </span>
                   {isActive ? <span className="h-px w-6 bg-accent" /> : null}
-                </Link>
+                </a>
               );
             })}
-            <Link
+            <a
               href="#contact"
               onClick={() => setOpen(false)}
-              className="mt-1.5 flex items-center justify-between rounded-[3px] border border-accent/35 bg-accent/[0.08] px-3 py-2.5 text-sm font-medium text-accent-soft transition hover:bg-accent/[0.13]"
+              aria-current={active === "contact" ? "page" : undefined}
+              className={cn(
+                "mt-1.5 flex items-center justify-between rounded-[3px] border px-3 py-2.5 text-sm font-medium text-accent-soft transition",
+                active === "contact"
+                  ? "border-accent/60 bg-accent/[0.14]"
+                  : "border-accent/35 bg-accent/[0.08] hover:bg-accent/[0.13]",
+              )}
             >
               {t.contact}
               <span className="grid size-8 place-items-center rounded-[2px] bg-accent text-[#171006]">
                 <ArrowUpRight className="size-4" />
               </span>
-            </Link>
+            </a>
 
             <div className="mt-1.5 flex items-center justify-between rounded-[3px] border border-white/[0.08] px-3 py-2.5">
-              <span className="font-mono text-[8px] uppercase tracking-[0.18em] text-zinc-600">
+              <span className="font-mono text-[8px] uppercase tracking-[0.18em] text-zinc-500">
                 {dict.languageSwitcher.label}
               </span>
               <LanguageSwitcher />

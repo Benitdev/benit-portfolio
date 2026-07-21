@@ -2,12 +2,23 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, CalendarDays, Clock } from "lucide-react";
 import { formatPostDate, type BlogPostMeta } from "@/lib/blog";
+import type { Locale } from "@/i18n/config";
 
 // Presentational card with no hooks, so it renders in both server and client trees.
-export function PostCard({ post, featured = false }: { post: BlogPostMeta; featured?: boolean }) {
+export function PostCard({
+  post,
+  featured = false,
+  locale = "en",
+}: {
+  post: BlogPostMeta;
+  featured?: boolean;
+  locale?: Locale;
+}) {
+  const basePath = locale === "vi" ? "/blog/vi" : "/blog";
+
   return (
     <Link
-      href={`/blog/${post.slug}`}
+      href={`${basePath}/${post.slug}`}
       className={`group relative grid min-h-full overflow-hidden border border-white/[0.09] bg-[#0d0d0f] transition duration-300 hover:-translate-y-1 hover:border-[#e3a857]/35 hover:shadow-[0_24px_80px_-35px_rgba(227,168,87,0.35)] ${
         featured ? "md:col-span-2 md:grid-cols-[0.9fr_1.1fr]" : ""
       }`}
@@ -29,7 +40,7 @@ export function PostCard({ post, featured = false }: { post: BlogPostMeta; featu
       ) : null}
 
       <div className={`relative flex flex-1 flex-col ${featured ? "justify-center p-7 sm:p-10" : "p-6"}`}>
-        <span className="absolute right-5 top-5 grid size-8 place-items-center border border-white/[0.08] text-zinc-500 transition-all duration-300 group-hover:border-[#e3a857]/50 group-hover:bg-[#e3a857] group-hover:text-[#0a0a0b]">
+        <span className="absolute right-5 top-5 grid size-8 place-items-center border border-white/[0.08] text-zinc-400 transition-all duration-300 group-hover:border-[#e3a857]/50 group-hover:bg-[#e3a857] group-hover:text-[#0a0a0b]">
           <ArrowUpRight className="size-3.5" />
         </span>
         {post.tags.length ? (
@@ -41,14 +52,14 @@ export function PostCard({ post, featured = false }: { post: BlogPostMeta; featu
         <h3 className={`${featured ? "max-w-xl text-3xl sm:text-4xl" : "max-w-md text-xl"} text-balance font-semibold leading-[1.12] tracking-[-0.035em] text-white transition-colors group-hover:text-[#f0c283]`}>
           {post.title}
         </h3>
-        <p className={`${featured ? "max-w-xl text-[15px] leading-7" : "line-clamp-3 text-sm leading-6"} mt-4 flex-1 text-zinc-500`}>
+        <p className={`${featured ? "max-w-xl text-[15px] leading-7" : "line-clamp-3 text-sm leading-6"} mt-4 flex-1 text-zinc-400`}>
           {post.description}
         </p>
 
-        <div className="mt-7 flex items-center gap-4 border-t border-white/[0.07] pt-4 text-[11px] text-zinc-600">
+        <div className="mt-7 flex items-center gap-4 border-t border-white/[0.07] pt-4 text-[11px] text-zinc-500">
           <span className="inline-flex items-center gap-1.5">
             <CalendarDays className="size-3.5 text-[#e3a857]" />
-            {formatPostDate(post.publishedAt)}
+            {formatPostDate(post.publishedAt, locale)}
           </span>
           {post.readingTime ? (
             <span className="inline-flex items-center gap-1.5">

@@ -41,8 +41,12 @@ export function getBlogPage(locale: Locale, slug: string) {
 }
 
 export function getAllPostMetas(locale: Locale = "en"): BlogPostMeta[] {
+  // Drafts stay visible in local dev but are excluded from production listings,
+  // the sitemap, and RSS so posts can be written ahead and published on a cadence.
+  const includeDrafts = process.env.NODE_ENV === "development";
   return getSource(locale)
     .getPages()
+    .filter((page) => includeDrafts || !page.data.draft)
     .map(toMeta)
     .sort((a, b) => Number(new Date(b.publishedAt)) - Number(new Date(a.publishedAt)));
 }

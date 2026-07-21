@@ -1,0 +1,123 @@
+---
+title: "Hợp đồng API TypeScript bền vững khi mở rộng"
+slug: "typescript-api-contracts"
+description: "Cách typed boundary, runtime validation và shared schema giữ frontend và backend đồng bộ khi API phát triển."
+publishedAt: "2026-02-14"
+readingTime: "9 phút đọc"
+tags:
+  - TypeScript
+  - Backend
+  - Kiến trúc
+coverImage: "/blog/typescript-api-contracts.webp"
+author: "Phan Van Thien"
+featured: true
+---
+
+TypeScript type là một lời hứa mà compiler không thể bảo đảm qua network. Ngay khi dữ liệu vượt qua ranh giới API, interface được viết cẩn thận chỉ còn là kỳ vọng. Contract có thể sống cùng quy mô phải thừa nhận điều đó bằng cách kết hợp static type với runtime validation, một nguồn sự thật duy nhất và versioning rõ ràng.
+
+## Contract là lớp giao tiếp
+
+Internal type có thể thay đổi nhanh như tốc độ của một team. API contract thì không, vì consumer thuộc team khác, release cadence khác hoặc thậm chí một công ty khác. Contract là giao diện đã được thương lượng và cần ba thuộc tính mà internal type không có: **khả năng tương thích**, **validation** và **ownership rõ ràng**.
+
+Hãy xem contract là artifact hạng nhất, không phải sản phẩm phụ của dữ liệu handler đang trả về trong sprint này.
+
+## Static type không phải sự thật lúc runtime
+
+Network payload là input không đáng tin. Nó có thể cũ, sai cấu trúc hoặc đến từ client chưa cập nhật. Boundary tốt phải parse trước khi tin, chuyển `unknown` thành typed value hoặc typed failure.
+
+```ts
+type Result<T> =
+  | { ok: true; value: T }
+  | { ok: false; issue: string };
+
+export function parseUser(input: unknown): Result<{ id: string; email: string }> {
+  if (!input || typeof input !== "object") {
+    return { ok: false, issue: "Expected an object payload" };
+  }
+
+  const record = input as Record<string, unknown>;
+
+  if (typeof record.id !== "string" || typeof record.email !== "string") {
+    return { ok: false, issue: "Missing user identity fields" };
+  }
+
+  return { ok: true, value: { id: record.id, email: record.email } };
+}
+```
+
+Parser viết tay không mở rộng tốt, vì vậy schema library nên nằm ngay tại boundary.
+
+### Một schema, hai output
+
+Công cụ schema-first như Zod tạo runtime validator và static type từ cùng định nghĩa, vì vậy chúng không thể âm thầm lệch nhau.
+
+```ts
+import { z } from "zod";
+
+export const User = z.object({
+  id: z.string().uuid(),
+  email: z.string().email(),
+  createdAt: z.string().datetime(),
+});
+
+export type User = z.infer<typeof User>;
+
+export function parseUser(input: unknown): User {
+  return User.parse(input);
+}
+```
+
+Type được *suy ra từ* validator. Khi schema đổi, type đổi theo và compiler không cho phép hai phía bất đồng.
+
+## Một nguồn sự thật duy nhất
+
+Bug đắt nhất khi hệ thống mở rộng thường đến từ hai định nghĩa cho cùng một dữ liệu: backend model và frontend interface đồng ý hôm nay nhưng âm thầm khác nhau sau ba sprint.
+
+Chọn một nguồn và sinh phần còn lại:
+
+- **Schema-first**: định nghĩa schema trong shared package và import ở cả hai phía.
+- **Spec-first**: sở hữu OpenAPI hoặc gRPC document rồi generate client và server.
+- **Code-first**: sinh spec từ server code có annotation rồi generate client.
+
+Lựa chọn phụ thuộc tổ chức, nhưng nguyên tắc không đổi: contract chỉ được author một lần, mọi thứ khác nằm downstream.
+
+## Biến trạng thái không hợp lệ thành bất khả biểu diễn
+
+Contract tốt không chỉ mô tả dữ liệu hợp lệ mà khiến dữ liệu sai không thể được tạo ra. Discriminated union là công cụ chủ lực.
+
+```ts
+type PaymentState =
+  | { status: "pending" }
+  | { status: "settled"; settledAt: string; amount: number }
+  | { status: "failed"; reason: string };
+```
+
+Consumer không thể đọc `settledAt` trước khi narrow về `"settled"`. Cấu trúc dữ liệu tự thực thi domain rule, nên call site không thể quên rule đó.
+
+## Phát triển mà không phá consumer
+
+API ở quy mô lớn không bao giờ hoàn tất; nó thay đổi dưới live traffic. Kỷ luật cần thiết là xem thay đổi **additive** như mặc định và làm thay đổi **breaking** thật rõ ràng.
+
+### Thay đổi additive an toàn
+
+Thêm optional field, endpoint mới hoặc enum case mà client có thể bỏ qua đều tương thích ngược và có thể thực hiện thường xuyên.
+
+### Breaking change cần migration path
+
+Xóa field, đổi tên hoặc siết validation sẽ phá client cũ. Khi không thể tránh:
+
+- Version contract bằng `/v2`, media type hoặc schema version field.
+- Chạy song song bản cũ và mới trong deprecation window.
+- Ghi telemetry trên path cũ để biết khi nào có thể xóa an toàn.
+
+> Hãy version ý nghĩa, không chỉ URL. Field âm thầm đổi đơn vị hoặc nullability vẫn là breaking change dù tên và route không đổi.
+
+## Test contract, không chỉ test code
+
+Unit test kiểm tra implementation; contract test kiểm tra *thỏa thuận*. Consumer-driven contract test cho phép consumer công bố shape họ phụ thuộc và provider xác minh nó trong CI, bắt drift trước production mà không cần full end-to-end suite thiếu ổn định.
+
+Một thói quen rẻ nhưng giá trị cao là snapshot generated schema trong CI và fail build khi có thay đổi chưa review. Diff contract luôn cần một quyết định của con người.
+
+## Sở hữu boundary
+
+Các team mở rộng API tốt đều có một đặc điểm: mỗi contract có owner rõ ràng và compatibility được xem như một feature. Kết hợp static type với runtime validation, generate từ một nguồn, model trạng thái để dữ liệu sai không tồn tại, và khiến breaking change có chủ đích lẫn quan sát được. Khi đó contract không còn là nguồn incident mà trở thành nền tảng để nhiều team di chuyển nhanh mà không va chạm.

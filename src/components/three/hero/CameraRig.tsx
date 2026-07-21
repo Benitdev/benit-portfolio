@@ -7,7 +7,7 @@ import * as THREE from "three";
 import type { PointerState } from "./palette";
 
 /** Camera choreography: eased dolly-in on load, slow autonomous drift, damped pointer parallax. */
-export const CAMERA_BASE = new THREE.Vector3(0.2, 0.15, 7.7);
+export const CAMERA_BASE = new THREE.Vector3(0.2, 0.12, 7.45);
 export const CAMERA_LOOK_AT = new THREE.Vector3(0.05, -0.28, 0);
 export const CAMERA_INTRO_OFFSET = new THREE.Vector3(0.42, 0.3, 1.05);
 export const CAMERA_INTRO_SECONDS = 3.4;

@@ -1,0 +1,104 @@
+---
+title: "Giữ giao diện WebGL luôn nhanh"
+slug: "webgl-interface-performance"
+description: "Những nguyên tắc tôi dùng để giữ giao diện Three.js phản hồi tốt, từ frame budget và asset loading đến thiết kế tương tác."
+publishedAt: "2026-03-29"
+readingTime: "8 phút đọc"
+tags:
+  - Three.js
+  - Animation
+  - Hiệu năng
+coverImage: "/blog/webgl-interface-performance.webp"
+author: "Phan Van Thien"
+featured: true
+---
+
+WebGL là phần hiếm hoi của một web app có thể khiến chiếc điện thoại nhanh trở nên chậm chạp. Khác biệt giữa “cao cấp” và “hãy tắt nó đi” thường không nằm ở mỹ thuật mà ở frame budget. Đây là những nguyên tắc tôi áp dụng để một scene nhập vai không âm thầm lấy hết tài nguyên của phần còn lại trên trang.
+
+## Chuyển động cần ngân sách
+
+Một giao diện nhập vai chỉ cao cấp khi nó vẫn phản hồi nhanh. Scene 3D phát sáng nhưng làm tăng input latency chỉ là decoration đi kèm chi phí. Trước khi thêm hiệu ứng, hãy chốt ngân sách **16,6 ms mỗi frame** cho 60 fps và xem scene như một tenant đang cạnh tranh tài nguyên với layout, scripting và thao tác cuộn.
+
+Checklist khởi đầu có giá trị lâu dài:
+
+- Giới hạn device pixel ratio của canvas bằng `min(devicePixelRatio, 2)`.
+- Giảm số particle và instance trên màn hình nhỏ.
+- Trì hoãn post-processing cho đến khi nội dung chính ổn định.
+- Dừng animation không cần thiết khi canvas ra khỏi viewport.
+
+## Đo trước khi tối ưu
+
+Trực giác về chi phí GPU thường sai. Cần xác định scene bị giới hạn bởi **CPU** (quá nhiều draw call, JavaScript mỗi frame nặng) hay **GPU** (overdraw, shader đắt, quá nhiều pixel), vì cách sửa hoàn toàn khác nhau.
+
+```ts
+const renderer = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+
+function logFrameCost() {
+  const { calls, triangles } = renderer.info.render;
+  console.debug("draw calls", calls, "triangles", triangles);
+}
+```
+
+Draw call là chỉ số nên xem đầu tiên. Scene 60 fps với 40 draw call còn rất nhiều dư địa; cùng scene ở 2.000 draw call chỉ cách giật lag một tính năng nữa, bất kể triangle count.
+
+## Geometry phải ổn định
+
+Tạo geometry tốn kém một lần rồi tái sử dụng. Trong React Three Fiber, điều đó nghĩa là buffer được memoize, seed xác định và animation cập nhật uniform thay vì dựng lại attribute.
+
+```tsx
+const positions = useMemo(() => {
+  const points = new Float32Array(count * 3);
+
+  for (let index = 0; index < count; index += 1) {
+    points[index * 3] = seededNoise(index) * 24 - 12;
+  }
+
+  return points;
+}, [count]);
+```
+
+Sai lầm nghiêm trọng nhất là allocate trong render loop. Một `new Vector3()` mỗi frame không đáng kể với mười object nhưng gây garbage-collection stutter khi có hàng nghìn object.
+
+### Batch bằng instancing
+
+Khi vẽ cùng một mesh nhiều lần, `InstancedMesh` gom hàng nghìn draw call thành một. Dữ liệu từng instance được cập nhật qua matrix hoặc instanced attribute để GPU xử lý phần lặp lại.
+
+## Chuyển công việc sang GPU
+
+Nếu một giá trị có thể tính trong shader, thường nên để GPU làm. Chuyển động theo vertex, color ramp và noise phù hợp với GPU hơn JavaScript loop chặn main thread.
+
+```glsl
+// vertex shader: animate position without touching the CPU each frame
+uniform float uTime;
+void main() {
+  vec3 p = position;
+  p.y += sin(p.x * 2.0 + uTime) * 0.4;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+}
+```
+
+Main thread được dành cho input và layout. Scene nhìn mượt nhưng chặn cuộn trang thì không thực sự mượt.
+
+## Tải asset mà không chặn giao diện
+
+Texture và model lớn là nguyên nhân stall phổ biến khác. Asset loading phải là một phần chính thức của trải nghiệm:
+
+- Nén texture bằng KTX2/Basis và mesh bằng Draco/meshopt.
+- Stream mức độ chi tiết: hiện placeholder nhẹ trước rồi nâng cấp sau.
+- Dispose geometry, material và texture không còn dùng; WebGL không tự thu hồi GPU memory.
+
+## Tôn trọng người dùng và thiết bị
+
+Hiệu năng còn là vấn đề về quyền lựa chọn và bối cảnh.
+
+- Tôn trọng `prefers-reduced-motion` bằng một chế độ thực sự yên tĩnh.
+- Giảm frame rate hoặc dừng render khi tab bị ẩn.
+- Nhận biết phần cứng yếu và giảm particle, bỏ post-processing, hạ DPR.
+
+### Input là ưu tiên tuyệt đối
+
+Pointer parallax, scroll reveal và cập nhật WebGL phải tinh tế. Nếu giao diện có cảm giác chống lại người dùng, hãy giảm amplitude trước khi thêm easing. Hiệu ứng phải **có thể bị ngắt**: ngay khi người dùng cuộn hoặc chạm, ý định của họ phải thắng.
+
+## Chỉ dùng 3D khi có ý nghĩa
+
+Scene nên truyền tải điều gì đó về sản phẩm như topology, hoạt động, chiều sâu hoặc trạng thái. Nếu nó chỉ thêm màu sắc, CSS có thể làm việc đó với chi phí thấp hơn nhiều. WebGL UI tốt nhất không khoe nó đắt đỏ đến mức nào; nó tạo cảm giác tự nhiên, phản hồi nhanh và thuộc về giao diện.

@@ -7,6 +7,7 @@ export const size = {
 
 export const contentType = "image/png";
 
+/** Favicon: the same monoline b used in the portfolio wordmark. */
 export default function Icon() {
   return new ImageResponse(
     (
@@ -18,49 +19,26 @@ export default function Icon() {
           alignItems: "center",
           justifyContent: "center",
           position: "relative",
-          overflow: "hidden",
-          borderRadius: 12,
-          border: "2px solid #e3a857",
           background: "#0a0a0b",
-          color: "#f0c283",
-          fontFamily: "monospace",
-          fontSize: 20,
-          fontWeight: 700,
-          letterSpacing: 1,
+          borderRadius: 12,
         }}
       >
-        <div
-          style={{
-            position: "absolute",
-            inset: 5,
-            display: "flex",
-            border: "1px solid rgba(227, 168, 87, 0.28)",
-            borderRadius: 7,
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            width: 18,
-            height: 3,
-            display: "flex",
-            background: "#f0c283",
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            right: 0,
-            bottom: 0,
-            width: 18,
-            height: 3,
-            display: "flex",
-            background: "#e3a857",
-          }}
-        />
-        <span style={{ display: "flex", transform: "translateY(-1px)" }}>PVT</span>
+        <svg width="48" height="48" viewBox="0 0 64 64" fill="none">
+          <path
+            d="M19 9V39.5C19 50.3 26.8 56 36.6 56C47.4 56 55 48.1 55 37.8C55 27.5 47.7 20 37.6 20C29.4 20 23.7 24.1 19 30.2"
+            stroke="#f5f0e8"
+            strokeWidth="6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M36.8 20C47.5 20 55 27.5 55 37.8C55 48.1 47.4 56 36.6 56"
+            stroke="#e3a857"
+            strokeWidth="6"
+            strokeLinecap="round"
+          />
+          <rect x="49.5" y="34.5" width="7" height="7" rx="1.5" fill="#f0c283" />
+        </svg>
       </div>
     ),
     size,

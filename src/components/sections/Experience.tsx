@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { fadeUpInView } from "@/lib/motion";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
 export function Experience() {
@@ -47,11 +48,8 @@ export function Experience() {
             {t.items.map((item, index) => (
               <motion.article
                 key={item.role}
-                initial={reduce ? false : { opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-80px" }}
-                transition={{ duration: 0.6, delay: index * 0.07, ease: [0.16, 1, 0.3, 1] }}
-                className="group relative grid gap-4 border-b border-white/[0.08] py-8 pl-8 transition-colors hover:bg-white/[0.012] sm:grid-cols-[0.4fr_1.6fr] sm:pl-12 sm:pr-3"
+                {...fadeUpInView(reduce, { index, duration: 0.6, stagger: 0.07 })}
+                className="group relative grid gap-4 border-b border-white/[0.08] py-7 pl-8 transition-colors hover:bg-white/[0.018] sm:grid-cols-[0.42fr_1.58fr] sm:pl-12 sm:pr-3"
               >
                 <motion.span
                   aria-hidden
@@ -63,11 +61,11 @@ export function Experience() {
                 />
 
                 <div className="flex items-center sm:items-start">
-                  <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500">{item.period}</p>
+                  <p className="font-mono text-xs uppercase tracking-[0.14em] text-zinc-400">{item.period}</p>
                 </div>
                 <div>
-                  <h3 className="text-xl font-semibold tracking-[-0.02em] text-zinc-50">{item.role}</h3>
-                  <p className="mt-3 max-w-3xl text-[15px] leading-7 text-zinc-400">{item.summary}</p>
+                  <h3 className="text-xl font-semibold tracking-[-0.02em] text-zinc-50 sm:text-[1.35rem]">{item.role}</h3>
+                  <p className="mt-3 max-w-3xl text-base leading-7 text-zinc-300">{item.summary}</p>
                 </div>
               </motion.article>
             ))}

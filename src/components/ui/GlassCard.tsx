@@ -1,6 +1,7 @@
 "use client";
 
 import type { PointerEvent } from "react";
+import { useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 type GlassCardProps = React.HTMLAttributes<HTMLDivElement> & {
@@ -15,11 +16,14 @@ const handlePointer = (event: PointerEvent<HTMLDivElement>) => {
 };
 
 export function GlassCard({ className, children, interactive = true, ...props }: GlassCardProps) {
+  const reduce = useReducedMotion();
+  const trackPointer = interactive && !reduce;
+
   return (
     <div
-      onPointerMove={interactive ? handlePointer : undefined}
+      onPointerMove={trackPointer ? handlePointer : undefined}
       className={cn(
-        "spotlight-card glass-panel relative overflow-hidden rounded-2xl transition duration-500",
+        "spotlight-card glass-panel relative overflow-hidden rounded-[8px] transition duration-500",
         interactive && "hover:border-white/[0.14]",
         className,
       )}

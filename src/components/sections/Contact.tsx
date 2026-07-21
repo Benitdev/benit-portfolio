@@ -1,21 +1,23 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { Loader2, Send } from "lucide-react";
-import { motion } from "motion/react";
+import { AlertCircle, CheckCircle2, Loader2, Send } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { socials } from "@/data/portfolio";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { fadeUpInView } from "@/lib/motion";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
 type FormState = "idle" | "sending" | "success" | "error";
 
 const inputClass =
-  "h-12 rounded-xl border border-white/[0.08] bg-white/[0.02] px-4 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-600 focus:border-accent/60 focus:bg-white/[0.04]";
+  "h-12 rounded-[6px] border border-white/[0.13] bg-white/[0.025] px-4 text-base text-zinc-100 transition placeholder:text-zinc-400 focus:border-accent/70 focus:bg-white/[0.045] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 export function Contact() {
   const { dict } = useLanguage();
   const t = dict.contact;
+  const reduce = useReducedMotion();
   const [status, setStatus] = useState<FormState>("idle");
   const [notice, setNotice] = useState("");
 
@@ -60,14 +62,30 @@ export function Contact() {
       <div className="section-inner">
         <SectionHeading title={t.title} copy={t.subhead} />
 
-        <div className="grid gap-5 lg:grid-cols-[1.2fr_0.8fr]">
-          <GlassCard className="p-7" interactive={false}>
-            <form className="grid gap-4" onSubmit={handleSubmit}>
-              <input className="hidden" name="company" tabIndex={-1} autoComplete="off" />
+        <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+          <GlassCard className="p-6 sm:p-7" interactive={false}>
+            <form
+              className="grid gap-5"
+              onSubmit={handleSubmit}
+              onInput={() => {
+                if (status === "success" || status === "error") {
+                  setStatus("idle");
+                  setNotice("");
+                }
+              }}
+              aria-busy={status === "sending"}
+            >
+              <input
+                className="hidden"
+                name="company"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+              />
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="grid gap-2">
-                  <span className="text-xs font-medium uppercase tracking-[0.16em] text-zinc-500">
+                  <span className="text-[13px] font-medium text-zinc-300">
                     {t.nameLabel}
                   </span>
                   <input
@@ -82,7 +100,7 @@ export function Contact() {
                 </label>
 
                 <label className="grid gap-2">
-                  <span className="text-xs font-medium uppercase tracking-[0.16em] text-zinc-500">
+                  <span className="text-[13px] font-medium text-zinc-300">
                     {t.emailLabel}
                   </span>
                   <input
@@ -97,11 +115,11 @@ export function Contact() {
               </div>
 
               <label className="grid gap-2">
-                <span className="text-xs font-medium uppercase tracking-[0.16em] text-zinc-500">
+                <span className="text-[13px] font-medium text-zinc-300">
                   {t.messageLabel}
                 </span>
                 <textarea
-                  className="min-h-36 resize-none rounded-xl border border-white/[0.08] bg-white/[0.02] px-4 py-3 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-600 focus:border-accent/60 focus:bg-white/[0.04]"
+                  className="min-h-36 resize-y rounded-[6px] border border-white/[0.13] bg-white/[0.025] px-4 py-3 text-base leading-7 text-zinc-100 transition placeholder:text-zinc-400 focus:border-accent/70 focus:bg-white/[0.045] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   name="message"
                   placeholder={t.messagePlaceholder}
                   required
@@ -112,7 +130,7 @@ export function Contact() {
 
               {notice ? (
                 <div
-                  className={`rounded-xl border px-4 py-3 text-sm ${
+                  className={`flex items-start gap-2.5 rounded-[6px] border px-4 py-3 text-sm ${
                     status === "success"
                       ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-200"
                       : status === "error"
@@ -122,14 +140,18 @@ export function Contact() {
                   role="status"
                   aria-live="polite"
                 >
-                  {notice}
+                  {status === "success" ? <CheckCircle2 className="mt-0.5 size-4 shrink-0" /> : null}
+                  {status === "error" ? <AlertCircle className="mt-0.5 size-4 shrink-0" /> : null}
+                  {status === "sending" ? <Loader2 className="mt-0.5 size-4 shrink-0 animate-spin" /> : null}
+                  <span>{notice}</span>
                 </div>
               ) : null}
 
               <button
                 type="submit"
                 disabled={status === "sending"}
-                className="group mt-1 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-accent px-6 text-sm font-medium text-[#1a1206] transition hover:brightness-[1.08] disabled:cursor-not-allowed disabled:opacity-60"
+                aria-disabled={status === "sending"}
+                className="group mt-1 inline-flex h-12 items-center justify-center gap-2 rounded-[6px] bg-accent px-6 text-[15px] font-semibold text-[#1a1206] transition hover:brightness-[1.08] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {status === "sending" ? t.submitSending : t.submitIdle}
                 {status === "sending" ? (
@@ -146,25 +168,22 @@ export function Contact() {
               <motion.a
                 key={social.href}
                 href={social.href}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.06 }}
-                className="group flex items-center gap-4 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5 transition hover:border-white/[0.16] hover:bg-white/[0.04]"
+                {...fadeUpInView(reduce, { index, distance: 16, duration: 0.5 })}
+                className="group flex min-h-20 items-center gap-4 rounded-[8px] border border-white/[0.1] bg-white/[0.02] p-5 transition hover:-translate-y-0.5 hover:border-accent/30 hover:bg-white/[0.04]"
               >
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-white/[0.08] bg-white/[0.02] text-zinc-300 transition group-hover:text-accent">
+                <span className="grid size-10 shrink-0 place-items-center rounded-[6px] border border-white/[0.1] bg-white/[0.02] text-zinc-300 transition group-hover:border-accent/25 group-hover:text-accent">
                   <social.icon className="size-5" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-xs text-zinc-500">{dict.socialLabels[index]}</span>
-                  <span className="block truncate text-sm font-medium text-zinc-200">{social.value}</span>
+                  <span className="block text-[13px] text-zinc-400">{dict.socialLabels[index]}</span>
+                  <span className="block truncate text-[15px] font-medium text-zinc-200">{social.value}</span>
                 </span>
               </motion.a>
             ))}
 
             <GlassCard className="mt-2 p-5" interactive={false}>
               <p className="text-base font-semibold text-zinc-100">{t.valueTitle}</p>
-              <p className="mt-3 text-[13px] leading-6 text-zinc-400">{t.valueBody}</p>
+              <p className="mt-3 text-[15px] leading-7 text-zinc-300">{t.valueBody}</p>
             </GlassCard>
           </div>
         </div>

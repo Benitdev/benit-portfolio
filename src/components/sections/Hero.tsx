@@ -1,7 +1,7 @@
 "use client"
 
 import dynamic from "next/dynamic"
-import { ArrowDownRight, ArrowUpRight, MapPin } from "lucide-react"
+import { ArrowUpRight, ChevronDown, MapPin } from "lucide-react"
 import {
   motion,
   useMotionTemplate,
@@ -70,21 +70,21 @@ export function Hero() {
         aria-hidden
       />
 
-      <div className="absolute inset-x-0 bottom-0 top-[18%] lg:inset-y-0 lg:left-[41%] lg:right-0">
+      <div className="absolute inset-x-0 bottom-[5%] top-[38%] opacity-75 sm:top-[32%] sm:opacity-85 lg:inset-y-0 lg:left-[43%] lg:right-0 lg:opacity-100">
         <HeroCanvas />
       </div>
 
       <div
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(10,10,11,0.08)_30%,rgba(10,10,11,0.88)_80%,#0a0a0b)] lg:bg-[linear-gradient(90deg,#0a0a0b_0%,rgba(10,10,11,0.98)_32%,rgba(10,10,11,0.62)_47%,rgba(10,10,11,0.04)_72%,transparent)]"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#0a0a0b_0%,rgba(10,10,11,0.96)_38%,rgba(10,10,11,0.68)_64%,#0a0a0b_100%)] lg:bg-[linear-gradient(90deg,#0a0a0b_0%,rgba(10,10,11,0.98)_34%,rgba(10,10,11,0.7)_50%,rgba(10,10,11,0.08)_74%,transparent)]"
         aria-hidden
       />
 
-      <div className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-7xl flex-col px-5 pb-7 pt-28 sm:px-8 lg:px-10 lg:pb-8 lg:pt-32">
+      <div className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-7xl flex-col px-5 pb-8 pt-24 sm:px-8 lg:px-10">
         <motion.div
           initial={reduce ? "visible" : "hidden"}
           animate="visible"
           variants={staggerContainer}
-          className="flex flex-1 flex-col justify-center pb-52 lg:max-w-[56%] lg:pb-28"
+          className="flex flex-1 flex-col justify-center pb-[38vh] sm:pb-[34vh] lg:max-w-[52%] lg:pb-12"
         >
           <motion.div
             variants={fadeUpItem}
@@ -109,7 +109,7 @@ export function Hero() {
               </span>
               {t.availability}
             </span>
-            <span className="inline-flex items-center gap-1.5 text-xs text-zinc-600">
+            <span className="inline-flex items-center gap-1.5 text-sm text-zinc-400">
               <MapPin className="size-3.5" />
               {t.location}
             </span>
@@ -117,13 +117,10 @@ export function Hero() {
 
           <motion.h1
             variants={fadeUpItem}
-            className="mt-8"
+            className="mt-7"
             style={reduce ? undefined : { x: titleX, y: titleY }}
           >
-            <span className="block font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-600">
-              {t.kicker}
-            </span>
-            <span className="mt-4 block text-[clamp(3.7rem,9vw,7.4rem)] font-semibold leading-[0.82] tracking-[-0.065em] text-zinc-50">
+            <span className="block text-[clamp(3.5rem,8vw,6.8rem)] font-semibold leading-[0.86] tracking-[-0.055em] text-zinc-50">
               Phan Van
               <br />
               <span className="animate-text-shimmer bg-gradient-to-r from-[#f5e8cf] via-accent-soft to-accent bg-[length:220%_100%] bg-clip-text text-transparent">
@@ -134,43 +131,35 @@ export function Hero() {
 
           <motion.div
             variants={fadeUpItem}
-            className="relative mt-9 max-w-[46rem]"
+            className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1.5"
+          >
+            <span className="text-sm font-medium text-accent-soft">{t.identityRole}</span>
+            <span className="hidden h-3.5 w-px bg-white/15 sm:block" aria-hidden />
+            <span className="font-mono text-[13px] text-zinc-400">{t.identityStack}</span>
+          </motion.div>
+
+          <motion.div
+            variants={fadeUpItem}
+            className="relative mt-8 max-w-[42rem] border-t border-white/[0.1] pt-6"
           >
             <motion.span
               initial={reduce ? false : { scaleX: 0, opacity: 0 }}
               animate={{ scaleX: 1, opacity: 1 }}
               transition={{ duration: 1.15, delay: 0.55, ease: easeOut }}
-              className="absolute inset-x-0 top-0 h-px origin-left bg-gradient-to-r from-accent/80 via-white/15 to-transparent"
+              className="absolute inset-x-0 top-0 h-px origin-left bg-gradient-to-r from-accent/85 via-white/15 to-transparent"
               aria-hidden
             />
-            <div className="grid border-b border-white/[0.08] sm:grid-cols-[1.08fr_0.92fr]">
-              <div className="py-5 pr-5 sm:border-r sm:border-white/[0.08] sm:py-6 sm:pr-7">
-                <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-accent/65">
-                  {t.focusEyebrow}
-                </span>
-                <p className="mt-3 max-w-md text-balance text-[clamp(1.35rem,2.4vw,2rem)] font-medium leading-[1.18] tracking-[-0.035em] text-zinc-100">
-                  {t.statement}
-                </p>
-              </div>
-              <div className="py-5 sm:py-6 sm:pl-7">
-                <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-zinc-600">
-                  {t.systemsEyebrow}
-                </span>
-                <p className="mt-3 max-w-sm text-sm leading-6 text-zinc-500">
-                  {t.subhead}
-                </p>
-                <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-600">
-                  {t.techTags.map((tag) => (
-                    <span key={tag}>{tag}</span>
-                  ))}
-                </div>
-              </div>
-            </div>
+            <p className="max-w-xl text-balance text-[clamp(1.45rem,2.2vw,1.95rem)] font-medium leading-[1.2] tracking-[-0.03em] text-zinc-100">
+              {t.statement}
+            </p>
+            <p className="mt-4 max-w-[58ch] text-base leading-7 text-zinc-300">
+              {t.subhead}
+            </p>
           </motion.div>
 
           <motion.div
             variants={fadeUpItem}
-            className="mt-5 grid max-w-[34rem] gap-2 sm:grid-cols-2"
+            className="mt-6 grid max-w-[34rem] gap-2 sm:grid-cols-2"
           >
             <motion.a
               href="#projects"
@@ -183,7 +172,7 @@ export function Hero() {
                 <span className="font-mono text-[9px] tabular-nums text-accent/55">
                   01
                 </span>
-                <span className="text-sm font-medium text-zinc-100">
+                <span className="whitespace-nowrap text-[15px] font-medium text-zinc-100">
                   {t.primaryCta}
                 </span>
               </span>
@@ -202,67 +191,42 @@ export function Hero() {
                 <span className="font-mono text-[9px] tabular-nums text-zinc-700">
                   02
                 </span>
-                <span className="text-sm font-medium text-zinc-300 transition-colors duration-300 group-hover:text-white">
+                <span className="whitespace-nowrap text-[15px] font-medium text-zinc-300 transition-colors duration-300 group-hover:text-white">
                   {t.secondaryCta}
                 </span>
               </span>
-              <span className="flex size-8 items-center justify-center rounded-[3px] border border-white/[0.1] text-zinc-500 transition duration-300 group-hover:border-accent/35 group-hover:text-accent">
+              <span className="flex size-8 items-center justify-center rounded-[3px] border border-white/[0.1] text-zinc-400 transition duration-300 group-hover:border-accent/35 group-hover:text-accent">
                 <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </span>
             </motion.a>
           </motion.div>
         </motion.div>
 
-        <motion.div
-          initial={reduce ? false : { opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.7, ease: easeOut }}
-          className="relative grid overflow-hidden border-y border-white/[0.08] sm:grid-cols-[0.7fr_1.3fr]"
-        >
-          <span
-            className="hero-rail-scan pointer-events-none absolute inset-y-0 w-24 bg-gradient-to-r from-transparent via-accent/[0.09] to-transparent"
-            aria-hidden
-          />
-          <a
-            href="#projects"
-            className="group relative flex items-center justify-between gap-4 border-b border-white/[0.08] py-4 transition-colors duration-500 hover:bg-white/[0.015] sm:border-b-0 sm:border-r sm:px-6"
-          >
-            <span>
-              <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-accent/70">
-                {t.selectedWork}
-              </span>
-              <span className="mt-1 block text-xs text-zinc-600">
-                {t.selectedWorkNote}
-              </span>
-            </span>
-            <ArrowDownRight className="size-4 text-zinc-600 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5 group-hover:text-accent" />
-          </a>
-
-          <div className="flex items-center gap-5 overflow-x-auto py-4 sm:pl-6">
-            {t.specialties.map((item, index) => (
-              <div
-                key={item}
-                className="group/specialty flex shrink-0 items-center gap-2.5"
-              >
-                <span className="font-mono text-[10px] tabular-nums text-zinc-700 transition-colors duration-300 group-hover/specialty:text-accent/70">
-                  0{index + 1}
-                </span>
-                <span className="text-xs text-zinc-500 transition-colors duration-300 group-hover/specialty:text-zinc-300">
-                  {item}
-                </span>
-              </div>
-            ))}
-          </div>
-        </motion.div>
       </div>
 
       <div
-        className="pointer-events-none absolute right-7 top-28 hidden text-right font-mono text-[9px] uppercase tracking-[0.18em] text-zinc-700 lg:block"
+        className="pointer-events-none absolute right-7 top-24 hidden text-right font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-500 lg:block"
         aria-hidden
       >
         <span className="block text-accent/55">{t.artifactLabel}</span>
         <span className="mt-2 block">{t.artifactNote}</span>
       </div>
+
+      <motion.div
+        aria-hidden
+        initial={reduce ? { opacity: 0.6 } : { opacity: 0 }}
+        animate={{ opacity: 0.6 }}
+        transition={{ delay: reduce ? 0 : 1.5, duration: 0.6 }}
+        className="pointer-events-none absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 sm:block"
+      >
+        <motion.span
+          animate={reduce ? undefined : { y: [0, 6, 0] }}
+          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+          className="grid size-9 place-items-center rounded-full border border-white/15 text-accent"
+        >
+          <ChevronDown className="size-4" />
+        </motion.span>
+      </motion.div>
     </section>
   )
 }

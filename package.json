@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "test": "vitest run",
+    "test:static-lang": "node scripts/assert-static-document-lang.mjs",
     "postinstall": "fumadocs-mdx"
   },
   "dependencies": {
@@ -15,6 +16,7 @@
     "@react-three/fiber": "9.6.1",
     "@react-three/postprocessing": "^3.0.4",
     "@types/mdx": "^2.0.14",
+    "@vercel/analytics": "^2.0.1",
     "fumadocs-core": "^16.9.3",
     "fumadocs-mdx": "^15.0.11",
     "fumadocs-ui": "^16.9.3",

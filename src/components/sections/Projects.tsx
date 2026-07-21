@@ -16,9 +16,9 @@ export function Projects() {
       <div className="section-inner max-w-7xl">
         <SectionHeading title={t.title} copy={t.subhead} />
 
-        <div className="grid gap-5">
+        <div className="grid gap-8">
           <ProjectCard project={featured} index={0} featured />
-          <div className="grid gap-5 lg:grid-cols-3">
+          <div className="border-y border-white/[0.09]">
             {rest.map((project, index) => (
               <ProjectCard key={project.title} project={project} index={index + 1} />
             ))}

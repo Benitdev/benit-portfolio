@@ -7,7 +7,7 @@ export const vi = {
     label: "Ngôn ngữ",
   },
   nav: {
-    links: ["Dự án", "Giới thiệu", "Công nghệ", "Phương pháp", "Bài viết"],
+    links: ["Dự án", "Giới thiệu", "Công nghệ", "Phương pháp", "Kinh nghiệm", "Bài viết"],
     contact: "Liên hệ",
     role: "Kỹ sư phần mềm",
     menuIndex: "Mục lục điều hướng",
@@ -31,6 +31,8 @@ export const vi = {
     specialties: ["Kiến trúc giao diện", "Hệ thống WebGL", "Tối ưu hiệu năng"],
     artifactLabel: "Hiện vật hệ thống 01",
     artifactNote: "Phản hồi con trỏ / 30 fps",
+    identityRole: "Kỹ sư Frontend & Full-stack",
+    identityStack: "React · Next.js · WebGL · 3+ năm, doanh nghiệp",
   },
   proof: {
     badge: "Bằng chứng từ vận hành",
@@ -214,10 +216,30 @@ export const vi = {
       },
     ],
   },
+  testimonials: {
+    eyebrow: "Nhận xét",
+    title: "Đồng nghiệp nói gì",
+    subhead:
+      "Vài lời từ những người đã cùng tôi phát hành phần mềm vận hành.",
+    items: [
+      {
+        quote:
+          "[Thay bằng 1–2 câu nhận xét từ quản lý hoặc đồng nghiệp — nêu rõ bạn đã làm gì và tác động ra sao.]",
+        author: "[Tên]",
+        role: "[Vai trò · Công ty]",
+      },
+      {
+        quote:
+          "[Nhận xét thứ hai, ngắn gọn. Tối đa hai câu để dễ đọc và đáng tin.]",
+        author: "[Tên]",
+        role: "[Vai trò · Công ty]",
+      },
+    ],
+  },
   contact: {
     title: "Bắt đầu trao đổi",
     subhead:
-      "Sẵn sàng cho các vị trí frontend, WebGL và full-stack cấp cao, cùng một số công việc hợp đồng chọn lọc. Hãy chia sẻ điều bạn đang xây dựng và tôi sẽ phản hồi trong hai ngày làm việc.",
+      "Sẵn sàng cho các vị trí frontend, WebGL và full-stack, cùng một số công việc hợp đồng chọn lọc. Hãy chia sẻ điều bạn đang xây dựng và tôi sẽ phản hồi trong hai ngày làm việc.",
     nameLabel: "Tên",
     emailLabel: "Email",
     messageLabel: "Nội dung",
