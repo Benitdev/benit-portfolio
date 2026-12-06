@@ -34,6 +34,8 @@ const personSchema = {
     "TypeScript",
     "Three.js",
     "WebGL",
+    "Rust",
+    "GPUI",
     "Golang",
     "Web Performance",
     "Design Systems",

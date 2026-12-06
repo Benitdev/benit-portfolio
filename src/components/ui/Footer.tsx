@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { socials } from "@/data/portfolio";
 import { useLanguage } from "@/i18n/LanguageProvider";
@@ -25,16 +24,21 @@ export function Footer() {
         </div>
 
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-          {socials.map((social, index) => (
-            <Link
-              key={social.href}
-              href={social.href}
-              className="inline-flex min-h-11 items-center gap-2 text-sm text-zinc-300 transition-colors hover:text-accent"
-            >
-              <social.icon className="size-4" />
-              {dict.socialLabels[index]}
-            </Link>
-          ))}
+          {socials.map((social, index) => {
+            const isExternal = social.href.startsWith("http");
+            return (
+              <a
+                key={social.href}
+                href={social.href}
+                target={isExternal ? "_blank" : undefined}
+                rel={isExternal ? "noopener noreferrer" : undefined}
+                className="inline-flex min-h-11 items-center gap-2 text-sm text-zinc-300 transition-colors hover:text-accent"
+              >
+                <social.icon className="size-4" />
+                {dict.socialLabels[index]}
+              </a>
+            );
+          })}
         </div>
       </motion.div>
     </footer>

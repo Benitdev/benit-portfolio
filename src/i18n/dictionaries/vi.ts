@@ -30,7 +30,7 @@ export const vi = {
     selectedWorkNote: "Hệ thống vận hành và kết quả đo lường được",
     specialties: ["Kiến trúc giao diện", "Hệ thống WebGL", "Tối ưu hiệu năng"],
     artifactLabel: "Hiện vật hệ thống 01",
-    artifactNote: "Phản hồi con trỏ / 30 fps",
+    artifactNote: "Phản hồi con trỏ / 60 fps",
     identityRole: "Kỹ sư Frontend & Full-stack",
     identityStack: "React · Next.js · WebGL · 3+ năm, doanh nghiệp",
   },
@@ -70,26 +70,42 @@ export const vi = {
     subhead:
       "Tôi thiết kế và phát hành ứng dụng web, nền tảng giao diện dùng chung và tính năng full-stack, nơi độ phản hồi, khả năng bảo trì và kết quả đo lường được là quan trọng.",
     roleLine: "Kỹ sư phần mềm Frontend & Full-stack",
-    bio: "Ba năm làm phần mềm vận hành, từ nền tảng kế toán cho Deloitte đến thương mại B2B tại KOZOCOM. Phần lớn công việc gần đây của tôi nằm ở giao điểm giữa kiến trúc giao diện, hiệu năng kết xuất và đồ họa trên trình duyệt.",
+    bio: "Ba năm làm phần mềm vận hành, từ nền tảng kế toán cho Deloitte đến thương mại B2B tại KOZOCOM, song song với việc xây dựng BenCode — không gian làm việc native vẽ bằng GPU trên macOS bằng Rust và GPUI. Phần lớn công việc của tôi nằm ở giao điểm giữa kiến trúc giao diện, hiệu năng kết xuất và kỹ thuật hệ thống.",
     focusLabel: "Trọng tâm hiện tại",
     focusAreas: [
-      "Giao diện thời gian thực với WebGL và GLSL",
+      "Công cụ desktop native tăng tốc GPU với Rust và GPUI",
+      "Giao diện trình duyệt thời gian thực với WebGL và GLSL",
       "Hệ thống thiết kế các đội khác áp dụng dễ dàng",
       "Tối ưu hiệu năng dựa trên dữ liệu đo, không phải phỏng đoán",
-      "Bàn giao full-stack từ hợp đồng API đến trạng thái giao diện",
     ],
     signalLabels: ["Họ tên", "Đang ở", "Frontend", "Backend"],
   },
   projects: {
     title: "Sản phẩm đã đến tay người dùng thật",
     subhead:
-      "Tài chính doanh nghiệp, thương mại B2B, kiến trúc giao diện dùng chung và các chương trình tối ưu hiệu năng — mỗi dự án đều được phân tích, xây dựng và duy trì trong vận hành.",
+      "Ứng dụng desktop native viết bằng Rust, tài chính doanh nghiệp, thương mại B2B, kiến trúc giao diện dùng chung và các chương trình tối ưu hiệu năng — mỗi dự án đều được xây dựng và duy trì cho người dùng thật.",
     featuredLabel: "Dự án nổi bật",
     caseStudy: "Case study",
     constraint: "Ràng buộc",
     contributionLabel: "Đóng góp của tôi",
     outcome: "Kết quả",
+    visitSite: "Trang chủ",
+    viewSource: "GitHub",
     items: [
+      {
+        title: "BenCode",
+        client: "Ứng dụng desktop mã nguồn mở · macOS",
+        year: "2026",
+        role: "Tác giả · Rust & GPUI · Hệ thống & Giao diện",
+        description:
+          "Trạm điều khiển native trên macOS cho các coding-agent CLI — chạy song song Claude Code, Codex, Antigravity, Grok Build và OpenCode cùng trình soạn thảo native, đồ thị git, terminal bền vững và màn hình review diff theo từng lượt trong một cửa sổ vẽ bằng GPU. Xây dựng bằng Rust và GPUI, không dùng Electron.",
+        challenge:
+          "Chạy nhiều coding agent trên các tab terminal rời rạc làm phân mảnh ngữ cảnh, khó review diff, duyệt quyền và quản lý git — trong khi ứng dụng Electron tiêu tốn nhiều RAM.",
+        contribution:
+          "Thiết kế kiến trúc đa crate bằng Rust + GPUI điều khiển agent CLI qua stdio, giao diện tăng tốc Metal, PTY host bền vững trên Alacritty và luồng review thay đổi theo từng lượt.",
+        impact: "Ứng dụng macOS native ~22 MB, vận hành song song 5 coding agent",
+        signal: "Kết xuất native",
+      },
       {
         title: "Nền tảng kế toán doanh nghiệp",
         client: "Deloitte, qua KOZOCOM",
@@ -221,20 +237,7 @@ export const vi = {
     title: "Đồng nghiệp nói gì",
     subhead:
       "Vài lời từ những người đã cùng tôi phát hành phần mềm vận hành.",
-    items: [
-      {
-        quote:
-          "[Thay bằng 1–2 câu nhận xét từ quản lý hoặc đồng nghiệp — nêu rõ bạn đã làm gì và tác động ra sao.]",
-        author: "[Tên]",
-        role: "[Vai trò · Công ty]",
-      },
-      {
-        quote:
-          "[Nhận xét thứ hai, ngắn gọn. Tối đa hai câu để dễ đọc và đáng tin.]",
-        author: "[Tên]",
-        role: "[Vai trò · Công ty]",
-      },
-    ],
+    items: [],
   },
   contact: {
     title: "Bắt đầu trao đổi",

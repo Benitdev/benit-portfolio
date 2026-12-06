@@ -20,7 +20,7 @@ export function Projects() {
           <ProjectCard project={featured} index={0} featured />
           <div className="border-y border-white/[0.09]">
             {rest.map((project, index) => (
-              <ProjectCard key={project.title} project={project} index={index + 1} />
+              <ProjectCard key={project.id} project={project} index={index + 1} />
             ))}
           </div>
         </div>

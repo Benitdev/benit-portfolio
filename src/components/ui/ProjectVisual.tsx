@@ -1,23 +1,38 @@
 "use client";
 
 import Image from "next/image";
+import type { ProjectVisualVariant } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
 
 type ProjectVisualProps = {
-  variant: "performance" | "commerce" | "system" | "latency";
+  variant: ProjectVisualVariant;
   metric: string;
   signal: string;
+  imageSrc?: string;
+  imageAlt?: string;
   compact?: boolean;
 };
 
-const focalPositions: Record<ProjectVisualProps["variant"], string> = {
+const focalPositions: Record<ProjectVisualVariant, string> = {
+  desktop: "object-left-top",
   performance: "object-center",
   commerce: "object-center",
   system: "object-center",
   latency: "object-center",
 };
 
-export function ProjectVisual({ variant, metric, signal, compact = false }: ProjectVisualProps) {
+const DEFAULT_IMAGE = "/projects/enterprise-accounting-system.webp";
+
+export function ProjectVisual({
+  variant,
+  metric,
+  signal,
+  imageSrc = DEFAULT_IMAGE,
+  imageAlt = "",
+  compact = false,
+}: ProjectVisualProps) {
+  const isDesktop = variant === "desktop";
+
   return (
     <div
       className={cn(
@@ -27,18 +42,25 @@ export function ProjectVisual({ variant, metric, signal, compact = false }: Proj
       aria-label={`${signal}: ${metric}`}
     >
       <Image
-        src="/projects/enterprise-accounting-system.webp"
-        alt=""
+        src={imageSrc}
+        alt={imageAlt}
         fill
         priority={!compact}
-        sizes={compact ? "(max-width: 768px) 100vw, 360px" : "(max-width: 1024px) 100vw, 42vw"}
+        sizes={compact ? "(max-width: 768px) 100vw, 360px" : "(max-width: 1024px) 100vw, 46vw"}
         className={cn(
           "object-cover transition-transform duration-1000 ease-out group-hover/visual:scale-[1.035]",
           focalPositions[variant],
         )}
       />
 
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(5,5,6,0.12)_0%,rgba(5,5,6,0.02)_42%,rgba(5,5,6,0.9)_100%)]" />
+      <div
+        className={cn(
+          "pointer-events-none absolute inset-0",
+          isDesktop
+            ? "bg-[linear-gradient(180deg,rgba(5,5,6,0.08)_0%,rgba(5,5,6,0.06)_48%,rgba(5,5,6,0.94)_100%)]"
+            : "bg-[linear-gradient(180deg,rgba(5,5,6,0.12)_0%,rgba(5,5,6,0.02)_42%,rgba(5,5,6,0.9)_100%)]",
+        )}
+      />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_36%,transparent_0%,rgba(5,5,6,0.04)_52%,rgba(5,5,6,0.48)_100%)]" />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/55 to-transparent opacity-70" />
 
@@ -57,7 +79,7 @@ export function ProjectVisual({ variant, metric, signal, compact = false }: Proj
           <span className="h-px flex-1 bg-gradient-to-r from-accent/25 to-transparent" />
         </div>
 
-        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-accent/75">{signal}</p>
+        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-accent/85">{signal}</p>
         <div className="mt-2 flex items-end justify-between gap-5">
           <p className={cn("font-semibold tracking-[-0.045em] text-zinc-50", compact ? "text-3xl" : "text-5xl sm:text-6xl")}>
             {metric}

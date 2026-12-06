@@ -1,6 +1,6 @@
 "use client";
 
-import { useAnimations, useGLTF } from "@react-three/drei";
+import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useReducedMotion } from "motion/react";
 import { useEffect, useRef } from "react";
@@ -14,56 +14,69 @@ type HumanDeveloperProps = {
   }>;
 };
 
-const MODEL_URL = "/models/human-developer/ManLongSleeves.glb";
-const SITTING_CLIP = "HumanArmature|Man_Sitting";
+const MODEL_URL = "/models/human-developer/benit-avatar.glb";
 
-/**
- * Bones driven procedurally on top of the mixer pose. GLTFLoader sanitizes the
- * exported "Shoulder.L"-style names to "ShoulderL" (dots are reserved chars).
- * Note: this skeleton has no "Spine" — the trunk chain is Hips → Abdomen → Torso.
- */
 const BONE_NAMES = [
-  "Head",
-  "Neck",
-  "Torso",
-  "Abdomen",
   "Hips",
-  "ShoulderL",
-  "ShoulderR",
-  "UpperArmL",
-  "UpperArmR",
-  "LowerArmL",
-  "LowerArmR",
-  "PalmL",
-  "PalmR",
-  "FingersL",
-  "FingersR",
+  "Spine",
+  "Spine1",
+  "Spine2",
+  "Neck",
+  "Head",
+  "LeftShoulder",
+  "RightShoulder",
+  "LeftArm",
+  "RightArm",
+  "LeftForeArm",
+  "RightForeArm",
+  "LeftHand",
+  "RightHand",
+  "LeftHandIndex1",
+  "LeftHandIndex2",
+  "LeftHandMiddle1",
+  "LeftHandMiddle2",
+  "LeftHandRing1",
+  "LeftHandRing2",
+  "LeftHandPinky1",
+  "LeftHandPinky2",
+  "RightHandIndex1",
+  "RightHandIndex2",
+  "RightHandMiddle1",
+  "RightHandMiddle2",
+  "RightHandRing1",
+  "RightHandRing2",
+  "RightHandPinky1",
+  "RightHandPinky2",
+  "LeftUpLeg",
+  "RightUpLeg",
+  "LeftLeg",
+  "RightLeg",
+  "LeftFoot",
+  "RightFoot",
 ] as const;
+
 type BoneName = (typeof BONE_NAMES)[number];
 type BoneMap = Partial<Record<BoneName, THREE.Object3D>>;
 
-// Room layout (monitors z≈-0.06, keyboard group at [-0.48, -0.63, 0.55] scale 0.76):
-// Man_Sitting already places palms near the desk with natural elbow bend
-// (sampled world PalmL ≈ (-0.33, -0.69, 0.77) at the rig transform below).
-// y nudged up slightly so hands sit on the key surface rather than through it.
-const SIT_POSITION: [number, number, number] = [0.04, -1.58, 0.58];
-const SIT_ROTATION_Y = -2.05;
-const SIT_SCALE = 0.43;
-/** One full work loop: type → glance at second monitor → mouse → type → lean back and think. */
-const WORK_CYCLE_SECONDS = 26;
+/** Seated placement aligned to Chair ([0.14, -1.2, 0.86] rotY = 0.36 - PI) and Keyboard ([-0.14, -0.75, 0.42]). */
+const SIT_POSITION: [number, number, number] = [0.12, -2.2, 0.9];
+const SIT_ROTATION_Y = 0.36 - Math.PI;
+const SIT_SCALE = 1.29;
+/** 12s expressive work loop: active typing → turn right & mouse → lean back & think (hand to chin) → back to typing. */
+const WORK_CYCLE_SECONDS = 12;
 
-/**
- * Bind-pose rotations for bones the sitting clip does NOT key (Torso, Hips,
- * Shoulder rotation, Palm). Module-level WeakMap so a remount never captures
- * an already-offset pose as "rest".
- */
-const restPoseCache = new WeakMap<THREE.Object3D, THREE.Euler>();
+/** Store unmodified T-pose quaternions per bone so remounts never compound offsets. */
+const restQuatCache = new WeakMap<THREE.Object3D, THREE.Quaternion>();
+const tmpEuler = new THREE.Euler(0, 0, 0, "XYZ");
+const tmpQuat = new THREE.Quaternion();
 
-function applyRestOffset(bone: THREE.Object3D | undefined, x: number, y: number, z: number) {
+function setBoneOffset(bone: THREE.Object3D | undefined, rx: number, ry: number, rz: number) {
   if (!bone) return;
-  const rest = restPoseCache.get(bone);
+  const rest = restQuatCache.get(bone);
   if (!rest) return;
-  bone.rotation.set(rest.x + x, rest.y + y, rest.z + z);
+  tmpEuler.set(rx, ry, rz, "XYZ");
+  tmpQuat.setFromEuler(tmpEuler);
+  bone.quaternion.copy(rest).multiply(tmpQuat);
 }
 
 /** Two incommensurate sines — organic wander that never visibly repeats. */
@@ -78,13 +91,11 @@ function motionWindow(t: number, rise0: number, rise1: number, fall0: number, fa
 
 export function HumanDeveloper({ pointer }: HumanDeveloperProps) {
   const rig = useRef<THREE.Group>(null);
-  const modelRoot = useRef<THREE.Group>(null);
   const bones = useRef<BoneMap>({});
   const gaze = useRef({ x: 0, y: 0, presence: 0 });
   const elapsed = useRef(0);
   const reduce = useReducedMotion();
-  const { scene, animations } = useGLTF(MODEL_URL);
-  const { mixer } = useAnimations(animations, modelRoot);
+  const { scene } = useGLTF(MODEL_URL);
 
   useEffect(() => {
     const map: BoneMap = {};
@@ -92,7 +103,7 @@ export function HumanDeveloper({ pointer }: HumanDeveloperProps) {
       const bone = scene.getObjectByName(name);
       if (!bone) return;
       map[name] = bone;
-      if (!restPoseCache.has(bone)) restPoseCache.set(bone, bone.rotation.clone());
+      if (!restQuatCache.has(bone)) restQuatCache.set(bone, bone.quaternion.clone());
     });
     bones.current = map;
 
@@ -100,52 +111,48 @@ export function HumanDeveloper({ pointer }: HumanDeveloperProps) {
       if (!(object instanceof THREE.Mesh)) return;
       object.castShadow = true;
       object.receiveShadow = true;
+      // Skinned meshes animated procedurally can extend past bind-pose frustum bounds
+      object.frustumCulled = false;
 
       const materials = Array.isArray(object.material) ? object.material : [object.material];
       materials.forEach((material) => {
         if (!(material instanceof THREE.MeshStandardMaterial)) return;
-        if (material.name === "Shirt") {
-          material.color.set("#151519");
-          material.roughness = 0.72;
-        } else if (material.name === "Pants") {
-          material.color.set("#09090c");
-          material.roughness = 0.76;
-        } else if (material.name === "Skin") {
-          material.color.set("#9b6f52");
-          material.roughness = 0.62;
-        } else if (material.name === "Hair") {
-          material.color.set("#08080a");
-          material.roughness = 0.8;
-        } else if (material.name === "Eyes") {
-          material.color.set("#070708");
-          material.emissive.set("#2a1c0c");
-          material.emissiveIntensity = 0.5;
+        material.envMapIntensity = 0.82;
+        if (material.name.includes("body")) {
+          // Keep baked realistic face/skin texture; dial down oily sheen under bright screen glow
+          material.roughness = Math.max(material.roughness, 0.58);
+          material.metalness = 0.02;
+        } else if (material.name.includes("hair")) {
+          material.roughness = Math.max(material.roughness, 0.68);
+          material.metalness = 0.04;
+        } else if (material.name.includes("look")) {
+          material.roughness = Math.max(material.roughness, 0.72);
+          material.metalness = 0.04;
         }
         material.needsUpdate = true;
       });
     });
+
+    // Apply initial seated pose immediately so first frame never flashes T-pose
+    setBoneOffset(map.LeftUpLeg, 1.44, 0.05, -0.11);
+    setBoneOffset(map.RightUpLeg, 1.44, -0.05, 0.11);
+    setBoneOffset(map.LeftLeg, -1.24, 0, 0);
+    setBoneOffset(map.RightLeg, -1.24, 0, 0);
+    setBoneOffset(map.LeftFoot, -0.12, 0, 0);
+    setBoneOffset(map.RightFoot, -0.12, 0, 0);
+    setBoneOffset(map.Spine, 0.08, 0, 0);
+    setBoneOffset(map.Spine1, 0.07, 0, 0);
+    setBoneOffset(map.Spine2, 0.05, 0, 0);
+    setBoneOffset(map.LeftShoulder, 0.0, 0, 0.04);
+    setBoneOffset(map.RightShoulder, 0.0, 0, -0.04);
+    setBoneOffset(map.LeftArm, 1.22, -0.14, 0.52);
+    setBoneOffset(map.LeftForeArm, 0.1, 0.28, 1.12);
+    setBoneOffset(map.LeftHand, -0.04, 0.0, -0.08);
+    setBoneOffset(map.RightArm, 1.22, 0.14, -0.52);
+    setBoneOffset(map.RightForeArm, 0.1, -0.28, -1.12);
+    setBoneOffset(map.RightHand, -0.04, 0.0, 0.08);
   }, [scene]);
 
-  useEffect(() => {
-    const source = animations.find((clip) => clip.name === SITTING_CLIP);
-    if (!source || !modelRoot.current) return;
-
-    // Full sitting clip — including arms. Man_Sitting already has natural bent
-    // elbows near the desk. Procedural two-bone IK on this skeleton repeatedly
-    // produced straight lockouts or folded limbs; keep authoring-time arm pose.
-    const sitting = mixer.clipAction(source, modelRoot.current);
-    sitting.reset();
-    sitting.setEffectiveTimeScale(0.55);
-    sitting.setEffectiveWeight(1);
-    sitting.fadeIn(0.45).play();
-
-    return () => {
-      sitting.stop();
-    };
-  }, [animations, mixer]);
-
-  // Runs after useAnimations' mixer update (hook order). Body + arms come from
-  // Man_Sitting; we only layer trunk lean, gaze, and light typing micro-motion.
   useFrame((_, delta) => {
     elapsed.current += delta;
     const t = elapsed.current;
@@ -154,108 +161,165 @@ export function HumanDeveloper({ pointer }: HumanDeveloperProps) {
     const live = reduce ? 0 : 1;
 
     const cycle = t % WORK_CYCLE_SECONDS;
-    const glanceSecondary = motionWindow(cycle, 8.2, 9.2, 11.6, 12.6) * live;
-    const mouseWork = motionWindow(cycle, 9.4, 10.4, 12.4, 13.4) * live;
-    const stretch = motionWindow(cycle, 17.5, 19, 22.5, 24) * live;
-    const typingEnergy = (1 - Math.max(mouseWork, stretch)) * live;
+    // Act 1 (0–3.6s & 10.2–12s): Lively typing on primary BenCode screen
+    // Act 2 (3.5–6.8s): Clear turn right to inspect telemetry/Git screen + mouse control
+    // Act 3 (6.6–10.4s): Lean back thoughtfully into chair + left hand raised toward chin
+    const glanceSecondary = motionWindow(cycle, 3.3, 4.3, 6.2, 7.1) * live;
+    const mouseWork = motionWindow(cycle, 3.4, 4.3, 6.3, 7.1) * live;
+    const thinkPose = motionWindow(cycle, 6.8, 7.8, 9.6, 10.6) * live;
+    const typingEnergy = (1 - Math.max(mouseWork * 0.85, thinkPose)) * live;
 
-    const burst = 0.3 + 0.7 * THREE.MathUtils.smoothstep(Math.sin(t * 0.9) + Math.sin(t * 1.63 + 0.6), -0.5, 1.2);
+    // Lively alternating typing bursts clearly visible on elbows, shoulders, and wrists
+    const burst = 0.6 + 0.4 * THREE.MathUtils.smoothstep(Math.sin(t * 1.6) + Math.sin(t * 2.5 + 0.6), -0.4, 1.0);
     const typing = typingEnergy * burst;
-    const leftStroke = Math.max(0, Math.sin(t * 8.2) + Math.sin(t * 12.1) * 0.4) * typing;
-    const rightStroke = Math.max(0, Math.sin(t * 7.6 + 2.3) + Math.sin(t * 11.0 + 1.2) * 0.4) * typing;
-    const mouseClick = Math.max(0, Math.sin(t * 5.2)) * mouseWork;
+    const leftBeat = Math.sin(t * 10.2) * 0.68 + Math.sin(t * 15.0 + 0.7) * 0.32;
+    const rightBeat = Math.sin(t * 9.8 + Math.PI) * 0.68 + Math.sin(t * 14.1 + 1.9) * 0.32;
+    const leftStroke = Math.max(0, leftBeat) * typing;
+    const rightStroke = Math.max(0, rightBeat) * typing;
+    const mouseSweep = Math.sin(t * 3.4) * mouseWork;
+    const mouseClick = Math.max(0, Math.sin(t * 7.2)) * mouseWork;
 
-    const breath = Math.sin(t * 1.55) * (0.55 + live * 0.45) * (1 + stretch * 0.8);
-    const sway = wander(t, 0.045, 0.11) * live;
+    // Organic breathing, coding groove, and approving micro-nod
+    const breath = Math.sin(t * 2.0) * (0.45 + live * 0.55) * (1 + thinkPose * 0.7);
+    const sway = wander(t, 0.35, 0.75) * live;
+    const thinkNod = Math.sin(t * 3.2) * 0.08 * thinkPose;
+    const codingNod = Math.max(0, Math.sin(t * 2.8)) * 0.06 * typingEnergy;
+    const footTap = Math.max(0, Math.sin(t * 4.8)) * 0.14 * typingEnergy;
 
     const gz = gaze.current;
     const sincePointer = pointer.current.lastMove === 0 ? Infinity : (performance.now() - pointer.current.lastMove) / 1000;
-    const presenceTarget = THREE.MathUtils.clamp(1.8 - sincePointer * 0.55, 0, 1) * live;
-    gz.presence = THREE.MathUtils.damp(gz.presence, presenceTarget, 1.6, delta);
-    gz.x = THREE.MathUtils.damp(gz.x, pointer.current.x, 3.2, delta);
-    gz.y = THREE.MathUtils.damp(gz.y, pointer.current.y, 3.2, delta);
+    const presenceTarget = THREE.MathUtils.clamp(2.4 - sincePointer * 0.45, 0, 1) * live;
+    gz.presence = THREE.MathUtils.damp(gz.presence, presenceTarget, 2.4, delta);
+    gz.x = THREE.MathUtils.damp(gz.x, pointer.current.x, 4.0, delta);
+    gz.y = THREE.MathUtils.damp(gz.y, pointer.current.y, 4.0, delta);
 
     rig.current.rotation.y = THREE.MathUtils.damp(
       rig.current.rotation.y,
-      SIT_ROTATION_Y + gz.x * 0.02 * gz.presence + sway * 0.008,
-      2.6,
+      SIT_ROTATION_Y + gz.x * 0.075 * gz.presence + sway * 0.03,
+      3.4,
       delta,
     );
-    rig.current.rotation.x = THREE.MathUtils.damp(rig.current.rotation.x, gz.y * -0.008 * gz.presence, 2.6, delta);
-    rig.current.position.y = SIT_POSITION[1] + breath * 0.005;
-
-    // Trunk — absolute rest+offset (unkeyed by sitting clip)
-    applyRestOffset(
-      b.Torso,
-      0.04 + breath * 0.011 + typing * 0.03 - stretch * 0.1,
-      glanceSecondary * 0.08 + sway * 0.012 + mouseWork * 0.05,
-      sway * -0.014,
-    );
-    applyRestOffset(b.Hips, 0, 0, sway * 0.018);
-    if (b.Abdomen) {
-      b.Abdomen.rotation.x += breath * 0.006 + typing * 0.015 - stretch * 0.05;
-      b.Abdomen.rotation.z += sway * 0.02;
-    }
-
-    // Gaze
-    const readScan = Math.sin(t * 0.62) * 0.03 * typingEnergy;
-    const microYaw = wander(t, 0.23, 0.57, 0.4) * 0.014 * live;
-    const microPitch = wander(t, 0.19, 0.43, 1.2) * 0.009 * live;
-    const gazeYaw = glanceSecondary * 0.34 + mouseWork * 0.1 + readScan + microYaw + gz.x * 0.06 * gz.presence;
-    if (b.Head) {
-      b.Head.rotation.y += gazeYaw;
-      b.Head.rotation.x += microPitch + breath * 0.004 - stretch * 0.08 + gz.y * -0.03 * gz.presence;
-      b.Head.rotation.z += sway * -0.006;
-    }
-    if (b.Neck) {
-      b.Neck.rotation.y += gazeYaw * 0.45;
-      b.Neck.rotation.x += -breath * 0.004 - stretch * 0.04;
-    }
-
-    // Arms stay on Man_Sitting. Layer only tiny typing micro-motion so we never
-    // fight the authored elbow bend. Palm has no sitting rotation tracks.
-    if (b.UpperArmL) {
-      b.UpperArmL.rotation.z += Math.sin(t * 3.1) * 0.012 * typing;
-      b.UpperArmL.rotation.x += leftStroke * 0.018;
-    }
-    if (b.UpperArmR) {
-      b.UpperArmR.rotation.z -= Math.sin(t * 2.8 + 0.7) * 0.012 * typing * (1 - mouseWork);
-      b.UpperArmR.rotation.x += rightStroke * 0.018 * (1 - mouseWork) + mouseWork * 0.04;
-    }
-    if (b.LowerArmL) {
-      b.LowerArmL.rotation.x += Math.sin(t * 4.2) * 0.02 * typing + leftStroke * 0.035;
-    }
-    if (b.LowerArmR) {
-      b.LowerArmR.rotation.x +=
-        Math.sin(t * 3.9 + 1.1) * 0.02 * typing * (1 - mouseWork) + rightStroke * 0.035 * (1 - mouseWork);
-    }
-
-    // Palm — unkeyed in sitting; absolute rest + light typing flex
-    applyRestOffset(
-      b.PalmL,
-      0.25 + leftStroke * 0.08,
-      0.05 + Math.sin(t * 2.6) * 0.02 * typing,
-      0.08 + leftStroke * 0.04,
-    );
-    applyRestOffset(
-      b.PalmR,
-      0.25 + rightStroke * 0.08 * (1 - mouseWork) + mouseClick * 0.05,
-      -0.05 - Math.sin(t * 2.9 + 0.5) * 0.02 * typing * (1 - mouseWork),
-      -0.08 - rightStroke * 0.04 * (1 - mouseWork),
+    rig.current.position.y = SIT_POSITION[1] + breath * 0.01;
+    rig.current.position.z = THREE.MathUtils.damp(
+      rig.current.position.z,
+      SIT_POSITION[2] + thinkPose * 0.055,
+      3.5,
+      delta,
     );
 
-    // Fingers — sitting already curls them; add keystroke pulses on top
-    if (b.FingersL) b.FingersL.rotation.x += leftStroke * 0.22 + typing * 0.04;
-    if (b.FingersR) {
-      b.FingersR.rotation.x += rightStroke * 0.22 * (1 - mouseWork) + typing * 0.04 * (1 - mouseWork) + mouseClick * 0.12;
-    }
+    // Legs planted comfortably forward under the desk with subtle foot tap while coding
+    setBoneOffset(b.LeftUpLeg, 1.44, 0.05, -0.11);
+    setBoneOffset(b.RightUpLeg, 1.44, -0.05, 0.11);
+    setBoneOffset(b.LeftLeg, -1.24, 0, 0);
+    setBoneOffset(b.RightLeg, -1.24, 0, 0);
+    setBoneOffset(b.LeftFoot, -0.12 + footTap, 0, 0);
+    setBoneOffset(b.RightFoot, -0.12 - breath * 0.03, 0, 0);
+
+    // Unmistakable trunk choreography: lean in typing → twist right for telemetry → lean back thinking
+    const spinePitch = THREE.MathUtils.lerp(0.1 + typing * 0.04, -0.13, thinkPose);
+    const spineYaw = -glanceSecondary * 0.24 - mouseWork * 0.08 + sway * 0.045 - gz.x * 0.08 * gz.presence;
+    setBoneOffset(b.Hips, 0, 0, sway * 0.02);
+    setBoneOffset(b.Spine, spinePitch, spineYaw * 0.36, sway * 0.02);
+    setBoneOffset(b.Spine1, spinePitch * 0.95 + breath * 0.026, spineYaw * 0.44, -sway * 0.015);
+    setBoneOffset(b.Spine2, THREE.MathUtils.lerp(0.06, -0.1, thinkPose) + breath * 0.032, spineYaw * 0.56, thinkPose * 0.06);
+
+    // Expressive head & neck choreography: scan BenCode → clear 48° turn right → thoughtful tilt & nod
+    const readScan = Math.sin(t * 1.45) * 0.14 * typingEnergy;
+    const microYaw = wander(t, 0.55, 1.15, 0.4) * 0.05 * live;
+    const microPitch = wander(t, 0.45, 0.9, 1.1) * 0.04 * live;
+    const headYaw =
+      0.18 - glanceSecondary * 0.86 - mouseWork * 0.12 + readScan + microYaw - gz.x * 0.36 * gz.presence;
+    const headPitch = -0.03 + codingNod + thinkNod + microPitch - thinkPose * 0.2 - gz.y * 0.15 * gz.presence;
+    const headRoll = thinkPose * 0.16 + glanceSecondary * -0.09 - sway * 0.035;
+
+    setBoneOffset(b.Neck, headPitch * 0.42 - breath * 0.016, headYaw * 0.44, headRoll * 0.42);
+    setBoneOffset(b.Head, headPitch * 0.68, headYaw * 0.68, headRoll * 0.62);
+
+    // Shoulders animate visibly across typing, mouse reach, and left-arm chin-rest gesture
+    setBoneOffset(
+      b.LeftShoulder,
+      THREE.MathUtils.lerp(0.02 + breath * 0.028 + leftStroke * 0.04, -0.08, thinkPose),
+      0,
+      THREE.MathUtils.lerp(0.1, -0.05, thinkPose),
+    );
+    setBoneOffset(
+      b.RightShoulder,
+      0.02 + breath * 0.028 + rightStroke * 0.04 * (1 - mouseWork) + mouseWork * 0.05,
+      -mouseWork * 0.1,
+      -0.1 - mouseWork * 0.05 - thinkPose * 0.04,
+    );
+
+    // Left arm: elbows open slightly so wrist & fingers visibly arc OVER the left keycaps → natural chin-rest in thinkPose
+    const leftSweep = Math.sin(t * 3.6) * 0.08 * typing;
+    setBoneOffset(
+      b.LeftArm,
+      THREE.MathUtils.lerp(1.22 + leftStroke * 0.06, 1.04, thinkPose),
+      THREE.MathUtils.lerp(-0.14 + leftSweep, -0.26 + Math.sin(t * 1.8) * 0.04, thinkPose),
+      THREE.MathUtils.lerp(0.52 + Math.sin(t * 4.2) * 0.06 * typing, 0.76, thinkPose),
+    );
+    setBoneOffset(
+      b.LeftForeArm,
+      THREE.MathUtils.lerp(0.1 + leftStroke * 0.12, 0.12, thinkPose),
+      THREE.MathUtils.lerp(0.28 + leftSweep * 0.4, 0.36, thinkPose),
+      THREE.MathUtils.lerp(1.12 + Math.sin(t * 5.2) * 0.08 * typing, 1.56, thinkPose),
+    );
+    setBoneOffset(
+      b.LeftHand,
+      THREE.MathUtils.lerp(-0.04 + leftStroke * 0.14, 0.08, thinkPose),
+      THREE.MathUtils.lerp(Math.sin(t * 3.8) * 0.07 * typing, 0.08, thinkPose),
+      THREE.MathUtils.lerp(-0.08, -0.06, thinkPose),
+    );
+
+    // Right arm: fingers visibly typing on right half of keyboard → swings OUTWARD onto mouse → relaxes in thinkPose
+    const rightSweep = Math.sin(t * 3.4 + 0.8) * 0.08 * typing * (1 - mouseWork);
+    setBoneOffset(
+      b.RightArm,
+      THREE.MathUtils.lerp(1.22 + rightStroke * 0.06 * (1 - mouseWork) - mouseWork * 0.06, 1.24, thinkPose),
+      THREE.MathUtils.lerp(0.14 - mouseWork * 0.36 - rightSweep + mouseSweep * 0.1, 0.24, thinkPose),
+      THREE.MathUtils.lerp(-0.52 - mouseWork * 0.2 - Math.sin(t * 3.9 + 0.5) * 0.06 * typing, -0.46, thinkPose),
+    );
+    setBoneOffset(
+      b.RightForeArm,
+      THREE.MathUtils.lerp(0.1 + rightStroke * 0.12 * (1 - mouseWork), 0.12, thinkPose),
+      THREE.MathUtils.lerp(-0.28 + mouseWork * 0.34 + mouseSweep * 0.1, -0.2, thinkPose),
+      THREE.MathUtils.lerp(-1.12 + mouseWork * 0.34 - Math.sin(t * 5.0 + 1.1) * 0.08 * typing, -1.0, thinkPose),
+    );
+    setBoneOffset(
+      b.RightHand,
+      -0.04 + rightStroke * 0.14 * (1 - mouseWork) + mouseClick * 0.12,
+      -Math.sin(t * 3.5 + 0.4) * 0.07 * typing * (1 - mouseWork) + mouseSweep * 0.08,
+      0.08,
+    );
+
+    // Relaxed curled typing fingers with crisp asynchronous keystroke taps
+    const lIdx = 0.42 + leftStroke * 0.42;
+    const lMid = 0.46 + Math.max(0, Math.sin(t * 11.2 + 1.2)) * 0.42 * typing;
+    const lRng = 0.5 + Math.max(0, Math.sin(t * 9.4 + 2.4)) * 0.35 * typing;
+    setBoneOffset(b.LeftHandIndex1, lIdx, 0, 0);
+    setBoneOffset(b.LeftHandIndex2, 0.35 + leftStroke * 0.26, 0, 0);
+    setBoneOffset(b.LeftHandMiddle1, lMid, 0, 0);
+    setBoneOffset(b.LeftHandMiddle2, 0.38, 0, 0);
+    setBoneOffset(b.LeftHandRing1, lRng, 0, 0);
+    setBoneOffset(b.LeftHandRing2, 0.4, 0, 0);
+    setBoneOffset(b.LeftHandPinky1, 0.48, 0, 0);
+    setBoneOffset(b.LeftHandPinky2, 0.38, 0, 0);
+
+    const rIdx = 0.42 + rightStroke * 0.42 * (1 - mouseWork) + mouseClick * 0.4;
+    const rMid = 0.46 + Math.max(0, Math.sin(t * 10.6 + 0.8)) * 0.42 * typing * (1 - mouseWork);
+    const rRng = 0.5 + Math.max(0, Math.sin(t * 8.8 + 2.1)) * 0.35 * typing * (1 - mouseWork);
+    setBoneOffset(b.RightHandIndex1, rIdx, 0, 0);
+    setBoneOffset(b.RightHandIndex2, 0.35 + mouseClick * 0.28, 0, 0);
+    setBoneOffset(b.RightHandMiddle1, rMid, 0, 0);
+    setBoneOffset(b.RightHandMiddle2, 0.38, 0, 0);
+    setBoneOffset(b.RightHandRing1, rRng, 0, 0);
+    setBoneOffset(b.RightHandRing2, 0.4, 0, 0);
+    setBoneOffset(b.RightHandPinky1, 0.48, 0, 0);
+    setBoneOffset(b.RightHandPinky2, 0.38, 0, 0);
   });
 
   return (
     <group ref={rig} position={SIT_POSITION} rotation={[0, SIT_ROTATION_Y, 0]} scale={SIT_SCALE}>
-      <group ref={modelRoot}>
-        <primitive object={scene} />
-      </group>
+      <primitive object={scene} />
     </group>
   );
 }

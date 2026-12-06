@@ -12,8 +12,15 @@ export function Testimonials() {
   const t = dict.testimonials;
   const reduce = useReducedMotion();
 
-  // Section stays hidden until at least one endorsement is provided.
-  if (!t.items.length) return null;
+  const visibleItems = t.items.filter(
+    (item) =>
+      item.quote.trim().length > 0 &&
+      !item.quote.trim().startsWith("[") &&
+      !item.author.trim().startsWith("["),
+  );
+
+  // Section stays hidden until at least one real endorsement is provided.
+  if (!visibleItems.length) return null;
 
   return (
     <section id="endorsements" className="section-shell">
@@ -21,7 +28,7 @@ export function Testimonials() {
         <SectionHeading eyebrow={t.eyebrow} title={t.title} copy={t.subhead} />
 
         <div className="grid gap-4 md:grid-cols-2">
-          {t.items.map((item, index) => (
+          {visibleItems.map((item, index) => (
             <motion.div key={`${item.author}-${index}`} {...scaleInView(reduce, { index })}>
               <GlassCard className="flex h-full flex-col p-6 sm:p-7" interactive={false}>
                 <Quote className="size-6 text-accent/70" aria-hidden />

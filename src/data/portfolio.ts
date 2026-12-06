@@ -29,7 +29,7 @@ export const profileSignals = [
   { value: "Phan Van Thien" },
   { value: "Da Nang, Vietnam" },
   { value: "React, Next.js, TypeScript" },
-  { value: "Golang, Node.js, PHP" },
+  { value: "Golang, Rust, Node.js, PHP" },
 ];
 
 export const toolkitGroups = [
@@ -39,7 +39,7 @@ export const toolkitGroups = [
   },
   {
     icon: Server,
-    tools: ["Golang", "Laravel / PHP", "Node.js", "REST & typed contracts", "MySQL", "MongoDB"],
+    tools: ["Rust / GPUI", "Golang", "Node.js", "Laravel / PHP", "REST & typed contracts", "SQLite & MySQL"],
   },
   {
     icon: Sparkles,
@@ -47,25 +47,57 @@ export const toolkitGroups = [
   },
 ];
 
-export const projects = [
+export type ProjectVisualVariant = "desktop" | "performance" | "commerce" | "system" | "latency";
+
+export type ProjectLinks = {
+  website?: string;
+  github?: string;
+};
+
+export type ProjectMeta = {
+  id: string;
+  metric: string;
+  visual: ProjectVisualVariant;
+  imageSrc?: string;
+  stack: string[];
+  links?: ProjectLinks;
+};
+
+export const projects: ProjectMeta[] = [
   {
+    id: "bencode",
+    metric: "100% GPU",
+    visual: "desktop",
+    imageSrc: "/projects/bencode-workspace.webp",
+    stack: ["Rust", "GPUI / Metal", "macOS", "Tokio", "SQLite", "Alacritty PTY"],
+    links: {
+      website: "https://benitdev.github.io/bencode/",
+      github: "https://github.com/Benitdev/bencode",
+    },
+  },
+  {
+    id: "enterprise-accounting",
     metric: "-30%",
-    visual: "performance" as const,
+    visual: "performance",
+    imageSrc: "/projects/enterprise-accounting-system.webp",
     stack: ["React", "Golang", "Design System", "Performance"],
   },
   {
+    id: "vegekul-commerce",
     metric: "16",
-    visual: "commerce" as const,
+    visual: "commerce",
     stack: ["React", "PHP", "Agile", "Commerce"],
   },
   {
+    id: "component-architecture",
     metric: "24+",
-    visual: "system" as const,
+    visual: "system",
     stack: ["React", "Storybook", "Tailwind", "DX"],
   },
   {
+    id: "frontend-performance",
     metric: "<16ms",
-    visual: "latency" as const,
+    visual: "latency",
     stack: ["Optimization", "React", "Profiling", "Latency"],
   },
 ];

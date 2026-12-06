@@ -28,7 +28,7 @@ export const en = {
     selectedWorkNote: "Production systems and measurable outcomes",
     specialties: ["Interface architecture", "WebGL systems", "Performance engineering"],
     artifactLabel: "System artifact 01",
-    artifactNote: "Pointer reactive / 30 fps",
+    artifactNote: "Pointer reactive / 60 fps",
     identityRole: "Frontend & Full-stack Engineer",
     identityStack: "React · Next.js · WebGL · 3+ yrs, enterprise",
   },
@@ -68,26 +68,42 @@ export const en = {
     subhead:
       "I design and ship web applications, shared UI foundations, and full-stack features where responsiveness, maintainability, and measurable outcomes matter.",
     roleLine: "Frontend & Full-stack Software Engineer",
-    bio: "Three years in production software, from a Deloitte accounting platform to B2B commerce at KOZOCOM. Most of my recent work sits at the intersection of interface architecture, render performance, and graphics in the browser.",
+    bio: "Three years in production software, from a Deloitte accounting platform to B2B commerce at KOZOCOM, alongside building BenCode—a GPU-drawn native macOS workspace in Rust and GPUI. Most of my work sits at the intersection of interface architecture, render performance, and systems craft.",
     focusLabel: "Current focus",
     focusAreas: [
-      "Real-time WebGL and GLSL-driven UI",
+      "GPU-accelerated native desktop tooling in Rust and GPUI",
+      "Real-time WebGL and GLSL-driven browser interfaces",
       "Design systems other teams adopt without friction",
       "Performance work tied to profiling data, not guesswork",
-      "Full-stack delivery from API contracts to UI state",
     ],
     signalLabels: ["Name", "Based in", "Frontend", "Backend"],
   },
   projects: {
     title: "Work shipped to real users",
     subhead:
-      "Enterprise finance, B2B commerce, shared UI architecture, and targeted performance programs, each scoped, built, and maintained in production.",
-    featuredLabel: "Featured engagement",
+      "A native GPU-rendered desktop app in Rust, enterprise finance, B2B commerce, shared UI architecture, and targeted performance programs—each scoped, built, and maintained in production.",
+    featuredLabel: "Featured build",
     caseStudy: "Case study",
     constraint: "Constraint",
     contributionLabel: "My contribution",
     outcome: "Outcome",
+    visitSite: "Website",
+    viewSource: "GitHub",
     items: [
+      {
+        title: "BenCode",
+        client: "Open-source desktop app · macOS",
+        year: "2026",
+        role: "Creator · Rust & GPUI · Systems & UI",
+        description:
+          "A native macOS control plane for coding-agent CLIs—running Claude Code, Codex, Antigravity, Grok Build, and OpenCode side by side with a native editor, git graph, persistent terminals, and per-turn review diffs in one GPU-drawn window. Built in Rust and GPUI with zero Electron.",
+        challenge:
+          "Running multiple AI coding agents across terminal tabs fragments context, review diffs, permissions, and git state—while Electron shells consume gigabytes of RAM.",
+        contribution:
+          "Architected a multi-crate Rust + GPUI workspace driving agent CLIs over stdio, a Metal-accelerated UI, Alacritty-backed persistent PTY host, and per-turn file review.",
+        impact: "~22 MB native macOS binary running 5 coding agents side by side",
+        signal: "Native rendering",
+      },
       {
         title: "Enterprise Accounting Platform",
         client: "Deloitte, via KOZOCOM",
@@ -219,20 +235,7 @@ export const en = {
     title: "What teammates say",
     subhead:
       "Short words from people I've shipped production software with.",
-    items: [
-      {
-        quote:
-          "[Replace with a 1–2 sentence quote from a manager or teammate — ideally naming what you shipped and the impact.]",
-        author: "[Name]",
-        role: "[Role · Company]",
-      },
-      {
-        quote:
-          "[A second short endorsement. Two sentences max keeps it scannable and credible.]",
-        author: "[Name]",
-        role: "[Role · Company]",
-      },
-    ],
+    items: [] as Array<{ quote: string; author: string; role: string }>,
   },
   contact: {
     title: "Start a conversation",

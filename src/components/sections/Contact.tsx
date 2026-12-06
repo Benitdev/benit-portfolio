@@ -42,7 +42,12 @@ export function Contact() {
         }),
       });
 
-      const data = (await response.json()) as { message?: string };
+      let data: { message?: string } = {};
+      try {
+        data = (await response.json()) as { message?: string };
+      } catch {
+        // Non-JSON upstream error body; fall back to localized copy below.
+      }
 
       if (!response.ok) {
         throw new Error(data.message ?? t.submitError);
@@ -164,10 +169,14 @@ export function Contact() {
           </GlassCard>
 
           <div className="grid gap-3 content-start">
-            {socials.map((social, index) => (
+            {socials.map((social, index) => {
+              const isExternal = social.href.startsWith("http");
+              return (
               <motion.a
                 key={social.href}
                 href={social.href}
+                target={isExternal ? "_blank" : undefined}
+                rel={isExternal ? "noopener noreferrer" : undefined}
                 {...fadeUpInView(reduce, { index, distance: 16, duration: 0.5 })}
                 className="group flex min-h-20 items-center gap-4 rounded-[8px] border border-white/[0.1] bg-white/[0.02] p-5 transition hover:-translate-y-0.5 hover:border-accent/30 hover:bg-white/[0.04]"
               >
@@ -179,7 +188,8 @@ export function Contact() {
                   <span className="block truncate text-[15px] font-medium text-zinc-200">{social.value}</span>
                 </span>
               </motion.a>
-            ))}
+              );
+            })}
 
             <GlassCard className="mt-2 p-5" interactive={false}>
               <p className="text-base font-semibold text-zinc-100">{t.valueTitle}</p>

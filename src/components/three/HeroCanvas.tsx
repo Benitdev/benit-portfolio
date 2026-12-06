@@ -7,10 +7,11 @@ import { ToneMappingMode } from "postprocessing";
 import { Suspense, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { HeroScene } from "@/components/three/HeroScene";
+import { CAMERA_BASE } from "@/components/three/hero/CameraRig";
 
 /** Device-clamped DPR ranges; degraded when PerformanceMonitor reports sustained low FPS. */
-const DPR_FULL: [number, number] = [1, 1.25];
-const DPR_DEGRADED: [number, number] = [0.7, 1];
+const DPR_FULL: [number, number] = [1, 1.5];
+const DPR_DEGRADED: [number, number] = [0.75, 1];
 const SMALL_VIEWPORT_QUERY = "(max-width: 767px)";
 
 export function HeroCanvas() {
@@ -18,8 +19,6 @@ export function HeroCanvas() {
   const [active, setActive] = useState(true);
   const [dpr, setDpr] = useState<[number, number]>(DPR_FULL);
   const [degraded, setDegraded] = useState(false);
-  // WebGL antialias is fixed at context creation; seed correctly on first paint.
-  // Residual: crossing the 767px boundary after mount cannot flip antialias on an existing context.
   const [isSmallViewport, setIsSmallViewport] = useState(
     () => typeof window !== "undefined" && window.matchMedia(SMALL_VIEWPORT_QUERY).matches,
   );
@@ -53,12 +52,10 @@ export function HeroCanvas() {
       <Canvas
         className="pointer-events-none size-full"
         dpr={dpr}
-        // Shadows only when post is viable (desktop + healthy FPS); mobile uses ContactShadows
-        shadows={postEnabled}
+        shadows={postEnabled ? "percentage" : false}
         frameloop={active ? "always" : "never"}
-        camera={{ position: [0.2, 0.12, 7.45], fov: 39 }}
+        camera={{ position: [CAMERA_BASE.x, CAMERA_BASE.y, CAMERA_BASE.z], fov: 36 }}
         gl={{
-          // Composer provides its own AA when post is on; skip MSAA on the base pass
           antialias: !postEnabled,
           alpha: true,
           powerPreference: "high-performance",
@@ -69,7 +66,7 @@ export function HeroCanvas() {
         style={{ position: "absolute", inset: 0 }}
         onCreated={({ gl, invalidate }) => {
           gl.setClearColor(0x000000, 0);
-          gl.toneMappingExposure = 1.32;
+          gl.toneMappingExposure = 1.24;
           gl.outputColorSpace = THREE.SRGBColorSpace;
           invalidate();
         }}
@@ -92,9 +89,15 @@ export function HeroCanvas() {
         <Suspense fallback={null}>
           <HeroScene />
           {postEnabled && (
-            <EffectComposer multisampling={0} enableNormalPass={false}>
-              <Bloom mipmapBlur intensity={0.42} luminanceThreshold={0.85} luminanceSmoothing={0.28} radius={0.65} />
-              <Vignette offset={0.24} darkness={0.28} />
+            <EffectComposer multisampling={4} enableNormalPass={false}>
+              <Bloom
+                mipmapBlur
+                intensity={0.52}
+                luminanceThreshold={0.82}
+                luminanceSmoothing={0.32}
+                radius={0.72}
+              />
+              <Vignette offset={0.28} darkness={0.34} />
               <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
             </EffectComposer>
           )}

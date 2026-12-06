@@ -10,7 +10,7 @@ export function Chair() {
   // open seat faces the desk (-Z) and the backrest sits camera-side (+Z) behind
   // the sitter. Slight left bias (~matches HumanDeveloper -2.1) toward primary monitor.
   return (
-    <group position={[0.2, -1.2, 0.8]} rotation={[0, 0.52 - Math.PI, 0]} scale={0.96}>
+    <group position={[0.14, -1.2, 0.86]} rotation={[0, 0.36 - Math.PI, 0]} scale={0.96}>
       {/* Structural seat shell */}
       <RoundedBox position={[0, 0.1, 0.02]} args={[0.76, 0.1, 0.72]} radius={0.1} smoothness={6} castShadow receiveShadow>
         <meshPhysicalMaterial color="#0a0a0c" metalness={0.5} roughness={0.32} clearcoat={0.45} clearcoatRoughness={0.28} />

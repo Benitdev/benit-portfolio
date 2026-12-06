@@ -1,18 +1,17 @@
 "use client";
 
-import { Activity, Gauge, Layers3, Server, Sparkles, Users } from "lucide-react";
+import { Activity, Gauge, Users } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
-import { stats } from "@/data/portfolio";
+import { stats, toolkitGroups } from "@/data/portfolio";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { fadeUpItem, staggerContainer } from "@/lib/motion";
 
 const metricIcons = [Activity, Gauge, Users] as const;
 
-const capabilityGroups = [
-  { icon: Layers3, tools: ["React", "Next.js", "TypeScript", "Three.js", "GLSL"] },
-  { icon: Server, tools: ["Golang", "Node.js", "PHP", "REST APIs", "SQL"] },
-  { icon: Sparkles, tools: ["Storybook", "Tailwind", "Profiling", "Docker", "Agile"] },
-];
+const capabilityGroups = toolkitGroups.map((group) => ({
+  icon: group.icon,
+  tools: group.tools.slice(0, 5),
+}));
 
 export function ProofBand() {
   const { dict } = useLanguage();

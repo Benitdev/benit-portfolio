@@ -1,9 +1,6 @@
-# Man in Long Sleeves
+# Developer Avatar
 
-Model by Quaternius, distributed by Poly Pizza.
+Custom realistic 3D avatar generated with Avaturn from the portfolio owner's portrait.
 
-- Source: https://poly.pizza/m/DLptRuewTn
-- License: CC0 1.0 / Public Domain
-- Local file: `ManLongSleeves.glb`
-
-The portfolio applies custom materials and additional runtime bone animation.
+- Local file: `benit-avatar.glb`
+- Runtime pose & animations: procedural seated posture, typing finger motion, mouse interaction, breathing, and pointer-reactive gaze in `src/components/three/HumanDeveloper.tsx`.

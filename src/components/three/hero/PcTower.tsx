@@ -2,23 +2,24 @@
 
 import { Instance, Instances, Line, RoundedBox } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
+import { useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { GOLD, GOLD_HOT } from "./palette";
 
 /** Shared fan materials — avoid per-instance Material allocations. */
 export const FAN_MAT = {
-  frame: { color: "#121214", metalness: 0.35, roughness: 0.55 },
-  ring: { color: "#1c1c20", metalness: 0.45, roughness: 0.42 },
-  blade: { color: "#2a2a30", metalness: 0.25, roughness: 0.5 },
-  hub: { color: "#1a1814", metalness: 0.5, roughness: 0.4, emissive: GOLD, emissiveIntensity: 0.42 },
+  frame: { color: "#141519", metalness: 0.45, roughness: 0.48 },
+  ring: { color: "#26221d", metalness: 0.55, roughness: 0.35, emissive: GOLD, emissiveIntensity: 0.38 },
+  blade: { color: "#2d2e35", metalness: 0.3, roughness: 0.44 },
+  hub: { color: "#1e1a14", metalness: 0.6, roughness: 0.32, emissive: GOLD, emissiveIntensity: 0.85 },
 } as const;
 
 export function PcFan({
   position,
   rotation = [0, 0, 0],
   scale = 1,
-  spin = 3.2,
+  spin = 3.6,
   animate = true,
 }: {
   position: [number, number, number];
@@ -28,42 +29,39 @@ export function PcFan({
   animate?: boolean;
 }) {
   const blades = useRef<THREE.Group>(null);
+  const reduce = useReducedMotion();
 
   useFrame((_, delta) => {
-    if (animate && blades.current) blades.current.rotation.z -= delta * spin;
+    if (!reduce && animate && blades.current) blades.current.rotation.z -= delta * spin;
   });
 
-  // Compact 120mm-style fan: 5 blades, shared materials, optional spin
   return (
     <group position={position} rotation={rotation} scale={scale}>
       <mesh>
         <boxGeometry args={[0.22, 0.22, 0.04]} />
         <meshStandardMaterial {...FAN_MAT.frame} />
       </mesh>
-      <mesh position={[0, 0, 0.012]}>
-        <torusGeometry args={[0.092, 0.008, 6, 20]} />
+      <mesh position={[0, 0, 0.014]}>
+        <torusGeometry args={[0.094, 0.008, 8, 24]} />
         <meshStandardMaterial {...FAN_MAT.ring} />
       </mesh>
-      <group ref={blades} position={[0, 0, 0.014]}>
+      <group ref={blades} position={[0, 0, 0.015]}>
         {Array.from({ length: 5 }, (_, index) => (
-          <mesh key={index} rotation={[0.18, 0, (index / 5) * Math.PI * 2]} position={[0.04, 0, 0]}>
-            <boxGeometry args={[0.07, 0.028, 0.006]} />
+          <mesh key={index} rotation={[0.2, 0, (index / 5) * Math.PI * 2]} position={[0.04, 0, 0]}>
+            <boxGeometry args={[0.072, 0.028, 0.006]} />
             <meshStandardMaterial {...FAN_MAT.blade} />
           </mesh>
         ))}
       </group>
-      <mesh position={[0, 0, 0.018]}>
-        <cylinderGeometry args={[0.022, 0.022, 0.012, 12]} />
+      <mesh position={[0, 0, 0.02]}>
+        <cylinderGeometry args={[0.022, 0.022, 0.012, 14]} />
         <meshStandardMaterial {...FAN_MAT.hub} />
       </mesh>
     </group>
   );
 }
 
-/**
- * Perforated panel via InstancedMesh (1 draw call) instead of N meshes × N materials.
- * Was 100+ draw calls on the front intake alone.
- */
+/** Perforated vent panel via InstancedMesh (1 draw call). */
 export function MeshVent({
   position,
   args,
@@ -77,15 +75,15 @@ export function MeshVent({
 }) {
   const [w, h, d] = args;
   const holeGeo = useMemo(
-    () => new THREE.BoxGeometry((w / cols) * 0.55, (h / rows) * 0.45, d * 0.85),
+    () => new THREE.BoxGeometry((w / cols) * 0.56, (h / rows) * 0.44, d * 0.85),
     [w, h, d, cols, rows],
   );
   const holeMat = useMemo(
-    () => new THREE.MeshStandardMaterial({ color: "#060608", metalness: 0.2, roughness: 0.75 }),
+    () => new THREE.MeshStandardMaterial({ color: "#060608", metalness: 0.25, roughness: 0.72 }),
     [],
   );
   const panelMat = useMemo(
-    () => new THREE.MeshStandardMaterial({ color: "#101012", metalness: 0.4, roughness: 0.55 }),
+    () => new THREE.MeshStandardMaterial({ color: "#141519", metalness: 0.52, roughness: 0.42 }),
     [],
   );
   const transforms = useMemo(() => {
@@ -122,145 +120,150 @@ export function MeshVent({
 }
 
 export function PcTower() {
-  // Mid-tower ATX: glass side toward camera, warm amber interior so the case
-  // reads against the dark room (not a black silhouette).
+  const gpuBar = useRef<THREE.MeshStandardMaterial>(null);
+  const reduce = useReducedMotion();
+
+  useFrame((state) => {
+    if (reduce || !gpuBar.current) return;
+    const t = state.clock.getElapsedTime();
+    gpuBar.current.emissiveIntensity = 1.25 + Math.sin(t * 1.4) * 0.25;
+  });
+
+  // Mid-tower ATX angled slightly toward the viewer so the tempered glass interior & front fans shine.
   return (
-    <group position={[1.58, -0.22, -0.14]} rotation={[0, -0.24, 0]} scale={0.9}>
-      {/* Chassis — slightly lifted off pure ink so edges catch key light */}
-      <RoundedBox args={[0.72, 1.55, 0.88]} radius={0.028} smoothness={5} castShadow>
-        <meshStandardMaterial color="#141418" metalness={0.55} roughness={0.42} />
+    <group position={[1.56, -0.18, -0.12]} rotation={[0, -0.58, 0]} scale={0.86}>
+      {/* Gunmetal anodized chassis */}
+      <RoundedBox args={[0.72, 1.54, 0.88]} radius={0.028} smoothness={5} castShadow>
+        <meshPhysicalMaterial
+          color="#18191f"
+          metalness={0.76}
+          roughness={0.28}
+          clearcoat={0.35}
+          clearcoatRoughness={0.28}
+        />
       </RoundedBox>
 
-      {/* Front panel */}
+      {/* Front intake panel */}
       <RoundedBox position={[0, 0.02, 0.45]} args={[0.68, 1.42, 0.04]} radius={0.02} smoothness={4} castShadow>
-        <meshStandardMaterial color="#18181c" metalness={0.32} roughness={0.5} />
+        <meshStandardMaterial color="#1a1b21" metalness={0.48} roughness={0.42} />
       </RoundedBox>
 
-      <MeshVent position={[0, 0.18, 0.475]} args={[0.58, 0.95, 0.02]} cols={5} rows={8} />
+      {/* Hairline amber LED accent strips flanking front intake */}
+      <mesh position={[-0.315, 0.14, 0.474]}>
+        <boxGeometry args={[0.012, 1.06, 0.012]} />
+        <meshStandardMaterial color={GOLD_HOT} emissive={GOLD} emissiveIntensity={1.45} toneMapped={false} />
+      </mesh>
+      <mesh position={[0.315, 0.14, 0.474]}>
+        <boxGeometry args={[0.012, 1.06, 0.012]} />
+        <meshStandardMaterial color={GOLD_HOT} emissive={GOLD} emissiveIntensity={1.45} toneMapped={false} />
+      </mesh>
+
+      <MeshVent position={[0, 0.18, 0.472]} args={[0.56, 0.95, 0.018]} cols={5} rows={8} />
+
+      {/* Dual glowing front intake fans softly visible behind mesh */}
+      <PcFan position={[0, 0.36, 0.43]} scale={1.1} spin={3.2} />
+      <PcFan position={[0, 0.0, 0.43]} scale={1.1} spin={2.9} />
 
       <RoundedBox position={[0, -0.58, 0.475]} args={[0.58, 0.28, 0.022]} radius={0.01} smoothness={3}>
-        <meshStandardMaterial color="#1a1a1e" metalness={0.38} roughness={0.48} />
+        <meshStandardMaterial color="#1e1f25" metalness={0.5} roughness={0.4} />
       </RoundedBox>
       <MeshVent position={[0, -0.58, 0.49]} args={[0.42, 0.16, 0.012]} cols={4} rows={2} />
 
-      {/* Front I/O */}
+      {/* Top front I/O */}
       <RoundedBox position={[0, 0.68, 0.48]} args={[0.52, 0.08, 0.03]} radius={0.008} smoothness={3}>
-        <meshStandardMaterial color="#1e1e22" metalness={0.5} roughness={0.4} />
+        <meshStandardMaterial color="#22232a" metalness={0.6} roughness={0.34} />
       </RoundedBox>
-      <mesh position={[-0.18, 0.68, 0.5]} rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.018, 0.018, 0.012, 16]} />
-        <meshStandardMaterial color="#222228" metalness={0.55} roughness={0.35} />
-      </mesh>
-      <mesh position={[-0.18, 0.68, 0.508]}>
-        <circleGeometry args={[0.008, 12]} />
-        <meshStandardMaterial color={GOLD} emissive={GOLD} emissiveIntensity={0.85} metalness={0.4} roughness={0.35} />
-      </mesh>
-      {[-0.05, 0.02, 0.09].map((x) => (
-        <RoundedBox key={x} position={[x, 0.68, 0.498]} args={[0.04, 0.018, 0.01]} radius={0.002} smoothness={2}>
-          <meshStandardMaterial color="#0c0c0e" metalness={0.25} roughness={0.65} />
-        </RoundedBox>
-      ))}
-      <mesh position={[0.18, 0.68, 0.5]}>
-        <circleGeometry args={[0.01, 12]} />
-        <meshStandardMaterial color="#121214" metalness={0.3} roughness={0.55} />
+      <mesh position={[-0.18, 0.68, 0.506]}>
+        <circleGeometry args={[0.01, 14]} />
+        <meshStandardMaterial color={GOLD_HOT} emissive={GOLD} emissiveIntensity={1.6} toneMapped={false} />
       </mesh>
 
-      {/* Side glass — clearer so interior amber reads through */}
-      <RoundedBox position={[0.365, 0.02, 0]} args={[0.016, 1.38, 0.78]} radius={0.012} smoothness={4}>
+      {/* Tempered glass side panel — clear specular highlight with warm interior visibility */}
+      <RoundedBox position={[-0.365, 0.02, 0]} args={[0.014, 1.38, 0.78]} radius={0.012} smoothness={4}>
         <meshPhysicalMaterial
-          color="#1a1612"
+          color="#161412"
           transparent
-          opacity={0.22}
+          opacity={0.24}
           roughness={0.04}
-          metalness={0.04}
+          metalness={0.08}
           clearcoat={1}
-          clearcoatRoughness={0.04}
-          emissive="#2a1c0c"
-          emissiveIntensity={0.15}
+          clearcoatRoughness={0.03}
         />
       </RoundedBox>
-      <mesh position={[0.372, 0.02, 0]}>
-        <boxGeometry args={[0.004, 1.4, 0.8]} />
-        <meshStandardMaterial color="#242428" metalness={0.65} roughness={0.35} />
+
+      {/* Interior motherboard & components visible from the 3/4 left-facing tempered glass */}
+      <mesh position={[0.1, 0.08, -0.06]}>
+        <boxGeometry args={[0.04, 1.15, 0.62]} />
+        <meshStandardMaterial color="#141819" metalness={0.24} roughness={0.56} />
       </mesh>
 
-      {/* Interior */}
-      <mesh position={[-0.08, 0.08, -0.08]}>
-        <boxGeometry args={[0.04, 1.15, 0.62]} />
-        <meshStandardMaterial color="#1a2218" metalness={0.12} roughness={0.62} emissive="#0c1810" emissiveIntensity={0.2} />
-      </mesh>
-      <mesh position={[-0.055, 0.12, -0.08]}>
-        <planeGeometry args={[0.01, 0.95]} />
-        <meshStandardMaterial color="#2a3a28" metalness={0.2} roughness={0.5} emissive="#1a2a14" emissiveIntensity={0.25} />
-      </mesh>
-      <RoundedBox position={[-0.02, 0.32, 0.05]} args={[0.14, 0.14, 0.14]} radius={0.012} smoothness={3}>
-        <meshStandardMaterial color="#28282e" metalness={0.5} roughness={0.4} />
-      </RoundedBox>
-      <PcFan position={[-0.02, 0.32, 0.14]} scale={0.72} spin={2.8} />
-      {[0.14, 0.2].map((z, i) => (
-        <RoundedBox key={z} position={[-0.02, 0.38, z]} args={[0.08, 0.22, 0.018]} radius={0.004} smoothness={2}>
+      {/* AIO CPU waterblock with glowing gold halo ring */}
+      <group position={[-0.04, 0.32, 0.02]} rotation={[0, -Math.PI / 2, 0]}>
+        <mesh>
+          <cylinderGeometry args={[0.085, 0.085, 0.08, 22]} />
+          <meshStandardMaterial color="#1e1f24" metalness={0.7} roughness={0.3} />
+        </mesh>
+        <mesh position={[0, 0, 0.045]}>
+          <torusGeometry args={[0.056, 0.009, 10, 28]} />
+          <meshStandardMaterial color={GOLD_HOT} emissive={GOLD} emissiveIntensity={2.0} toneMapped={false} />
+        </mesh>
+      </group>
+
+      {/* Illuminated DDR5 RAM sticks */}
+      {[-0.12, -0.06].map((z, i) => (
+        <RoundedBox key={z} position={[0.02, 0.34, z]} args={[0.06, 0.24, 0.016]} radius={0.004} smoothness={2}>
           <meshStandardMaterial
             color="#222228"
-            metalness={0.45}
-            roughness={0.38}
+            metalness={0.55}
+            roughness={0.34}
             emissive={GOLD}
-            emissiveIntensity={i === 0 ? 0.55 : 0.35}
+            emissiveIntensity={i === 0 ? 0.9 : 0.6}
           />
         </RoundedBox>
       ))}
-      <RoundedBox position={[0.08, -0.12, 0.02]} args={[0.42, 0.12, 0.55]} radius={0.014} smoothness={3}>
-        <meshStandardMaterial color="#1c1c20" metalness={0.65} roughness={0.34} emissive="#1a140c" emissiveIntensity={0.25} />
+
+      {/* Heavy workstation GPU with breathing gold accent bar */}
+      <RoundedBox position={[-0.04, -0.1, 0.02]} args={[0.32, 0.12, 0.58]} radius={0.014} smoothness={3}>
+        <meshStandardMaterial color="#1c1d22" metalness={0.75} roughness={0.28} />
       </RoundedBox>
-      <mesh position={[0.08, -0.12, 0.3]}>
-        <planeGeometry args={[0.34, 0.055]} />
-        <meshStandardMaterial color={GOLD} emissive={GOLD} emissiveIntensity={0.7} metalness={0.45} roughness={0.32} transparent opacity={0.85} />
+      <mesh position={[-0.205, -0.1, 0.02]} rotation={[0, -Math.PI / 2, 0]}>
+        <planeGeometry args={[0.42, 0.028]} />
+        <meshStandardMaterial ref={gpuBar} color={GOLD_HOT} emissive={GOLD} emissiveIntensity={1.35} toneMapped={false} />
       </mesh>
-      <PcFan position={[0.08, -0.12, 0.28]} rotation={[0, Math.PI / 2, 0]} scale={0.5} animate={false} />
-      <RoundedBox position={[0.02, -0.58, 0.02]} args={[0.55, 0.28, 0.72]} radius={0.016} smoothness={3}>
-        <meshStandardMaterial color="#16161a" metalness={0.48} roughness={0.45} />
+
+      {/* PSU shroud */}
+      <RoundedBox position={[0, -0.58, 0.02]} args={[0.58, 0.28, 0.74]} radius={0.016} smoothness={3}>
+        <meshStandardMaterial color="#16171c" metalness={0.55} roughness={0.4} />
       </RoundedBox>
+
+      {/* Braided AIO coolant tubes */}
       <Line
         points={[
-          [-0.02, 0.2, 0.12],
-          [0.12, 0.08, 0.18],
-          [0.14, -0.05, 0.2],
-          [0.08, -0.2, 0.22],
+          [-0.06, 0.32, 0.04],
+          [-0.14, 0.22, 0.2],
+          [-0.14, 0.06, 0.32],
+          [-0.04, -0.04, 0.36],
         ]}
-        color="#c4a06a"
-        lineWidth={1.5}
+        color="#c89e64"
+        lineWidth={1.8}
         transparent
-        opacity={0.72}
+        opacity={0.75}
       />
 
       <group position={[0, 0.785, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <MeshVent position={[0, 0, 0]} args={[0.55, 0.55, 0.02]} cols={5} rows={5} />
       </group>
 
-      {/* Soft amber fill inside the glass — one short-range light, cheap enough */}
-      <pointLight position={[0.1, 0.08, 0.12]} color={GOLD} intensity={2.4} distance={1.6} decay={2} />
-      <pointLight position={[0.18, -0.05, 0.05]} color={GOLD_HOT} intensity={1.1} distance={1.2} decay={2} />
+      {/* Warm internal amber showcase fill */}
+      <pointLight position={[-0.22, 0.12, 0.08]} color={GOLD} intensity={2.8} distance={1.9} decay={2} />
 
-      {/* Rear I/O plate (facing away / slightly visible) */}
-      <mesh position={[0, 0.25, -0.445]}>
-        <boxGeometry args={[0.55, 0.55, 0.02]} />
-        <meshStandardMaterial color="#1a1a1e" metalness={0.55} roughness={0.45} />
-      </mesh>
-      {[-0.15, -0.05, 0.05, 0.15].map((x, i) => (
-        <mesh key={x} position={[x, 0.35 - i * 0.08, -0.458]}>
-          <boxGeometry args={[0.06, 0.035, 0.008]} />
-          <meshStandardMaterial color="#08080a" metalness={0.3} roughness={0.6} />
-        </mesh>
-      ))}
-
-      {/* Feet */}
+      {/* Rubberized feet */}
       {[[-0.28, -0.32], [0.28, -0.32], [-0.28, 0.32], [0.28, 0.32]].map(([x, z]) => (
-        <mesh key={`${x}-${z}`} position={[x, -0.8, z]} castShadow>
-          <cylinderGeometry args={[0.028, 0.032, 0.04, 12]} />
-          <meshStandardMaterial color="#1a1a1e" metalness={0.4} roughness={0.55} />
+        <mesh key={`${x}-${z}`} position={[x, -0.79, z]} castShadow>
+          <cylinderGeometry args={[0.03, 0.034, 0.04, 14]} />
+          <meshStandardMaterial color="#18181d" metalness={0.5} roughness={0.48} />
         </mesh>
       ))}
-
-      {/* Interior glow is emissive-only (no extra punctual light) */}
     </group>
   );
 }
